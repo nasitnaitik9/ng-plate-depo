@@ -562,8 +562,8 @@
     .rate-cell{flex-direction:column;gap:3px;align-items:stretch;min-width:0}
     table.rent-table input{width:100%;min-width:0;min-height:34px;padding:4px 3px;font-size:16px}
     table.rent-table select{width:100%;min-width:0;min-height:32px;padding:3px 1px;font-size:12px}
-    /* Bill header must NOT stick: nav is at bottom now, old top:58px
-       sticky covered the first (2x3) row. Normal flow, solid grey. */
+    /* Bill header sticky chhe pan table na potana scroll box ma top:0
+       par (niche no sticky block juo); juno page-offset first row dhankto hato. */
     table.rent-table th{position:static!important;top:auto!important;z-index:auto;background:#d9d9d9!important}
     /* Date inputs (From/To) must stay inside the card on iPhone */
     .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
@@ -575,6 +575,40 @@
     .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     input[type="date"]{min-width:0;max-width:100%}
     table.rent-table th{position:static;top:auto}
+  }
+
+  /* ---------- Sticky (auto-moving) table headers ----------
+     Header scroll sathe upar chipki rese, pan pehli row dhankase nahi:
+     table potana scroll box ma chhe, header top:0 par box ni top e j
+     chipke chhe (juno top:58px page-offset bug nahi). */
+  @media screen{
+    .rent-wrap{
+      overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+      max-height:min(62vh,560px);position:relative;isolation:isolate;
+    }
+    /* separate borders: sticky header na border scroll ma gayab nahi thay */
+    table.rent-table{border-collapse:separate;border-spacing:0}
+    table.rent-table th,table.rent-table td{border:none;border-right:1px solid #bbb;border-bottom:1px solid #bbb}
+    table.rent-table th{border-right-color:#999;border-bottom-color:#999}
+    table.rent-table thead th{
+      position:sticky!important;top:0!important;z-index:6;
+      background:#d9d9d9!important;box-shadow:0 1px 0 #999;
+    }
+    /* Register: same rite, be header row (52px / phone 44px) */
+    .reg-wrap{max-height:72vh;overscroll-behavior:contain}
+    table.register-table thead th{position:sticky;top:0;z-index:5}
+    table.register-table thead tr:nth-child(2) th{top:52px}
+    table.register-table thead th.c-name,table.register-table thead th.c-cl{z-index:9}
+    /* Date inputs card ni andar j rese */
+    input[type="date"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+  }
+  @media screen and (max-width:640px){
+    .rent-wrap{max-height:min(58vh,520px)}
+    table.register-table thead tr:nth-child(2) th{top:44px}
+  }
+  @media print{
+    .rent-wrap,.reg-wrap{overflow:visible!important;max-height:none!important}
+    table.rent-table thead th{position:static!important;box-shadow:none}
   }
 
   @page{size:A4 portrait;margin:10mm}
@@ -1718,9 +1752,9 @@ function viewChallan(id){
         '</div>' +
       '</div>' +
       '<div><p class="paper-days">Days · <span class="gu">દિવસ</span><input id="paperDays" type="number" min="0" step="1" inputmode="numeric" value="' + esc(c.rentDays || 30) + '" oninput="updateChallanRent(true)"></p>' +
-      '<div class="rent-wrap" style="margin-top:8px"><table class="rent-table"><tr><th>SIZE</th><th>QTY</th><th class="rent-col">@</th><th class="rent-col">UNIT RATE</th><th class="rent-col">PER DAY</th><th class="rent-col">AMOUNT</th></tr>' + rows +
+      '<div class="rent-wrap" style="margin-top:8px"><table class="rent-table"><thead><tr><th>SIZE</th><th>QTY</th><th class="rent-col">@</th><th class="rent-col">UNIT RATE</th><th class="rent-col">PER DAY</th><th class="rent-col">AMOUNT</th></tr></thead><tbody>' + rows +
         '<tr class="rent-total"><td class="sz gu">ટોટલ</td><td class="qt">' + int(c.total) + '</td><td class="rent-col"></td><td class="rent-col"></td><td class="rent-col" id="chRentPerDay">0.00</td><td class="rent-col" id="chRentTotal">0</td></tr>' +
-      '</table></div></div>' +
+      '</tbody></table></div></div>' +
     '</div>' +
 
     '<div class="notes gu">' +
@@ -2084,7 +2118,7 @@ var editingBillId = null;
 function billPeriodDays(){ return daysBetween($("bFrom").value, $("bTo").value); }
 function renderBillTable(items){
   items = items || {};
-  var head = '<tr><th>ITEM / SIZE</th><th>QTY / BAL</th><th>@</th><th>UNIT RATE</th><th>PER DAY</th><th>AMOUNT</th></tr>';
+  var head = '<thead><tr><th>ITEM / SIZE</th><th>QTY / BAL</th><th>@</th><th>UNIT RATE</th><th>PER DAY</th><th>AMOUNT</th></tr></thead>';
   var rows = SIZES.map(function(s, i){
     var r = items[s] || {};
     var type = r.type || "Pc";
@@ -2094,8 +2128,8 @@ function renderBillTable(items){
       '<select id="bt' + i + '" onchange="calcBillTable(true)"><option value="Pc"' + (type==="Pc"?" selected":"") + '>/Pc</option><option value="Sqft"' + (type==="Sqft"?" selected":"") + '>/Sqft</option></select></span></td>' +
       '<td id="bu' + i + '">0.00</td><td id="bp' + i + '">0.00</td><td class="amt-cell" id="ba' + i + '">0</td></tr>';
   }).join("");
-  $("billRentTable").innerHTML = head + rows +
-    '<tr class="rent-total"><td>TOTAL</td><td id="bQtyTotal">0</td><td></td><td></td><td id="bPerDayTotal">0.00</td><td id="bAmtTotal">0</td></tr>';
+  $("billRentTable").innerHTML = head + '<tbody>' + rows +
+    '<tr class="rent-total"><td>TOTAL</td><td id="bQtyTotal">0</td><td></td><td></td><td id="bPerDayTotal">0.00</td><td id="bAmtTotal">0</td></tr></tbody>';
   calcBillTable(false);
 }
 function collectBillRows(){
@@ -2216,9 +2250,9 @@ function viewBill(id){
       '<div class="p-cell"><b class="lab gu">તારીખ :</b> <b>' + fmtDate(b.date) + '</b></div>' +
       '<div class="p-cell" style="border-bottom:none"><b class="lab">Period:</b> ' + (b.from && b.to ? fmtDate(b.from) + " to " + fmtDate(b.to) + " (" + num(b.days) + " days)" : "—") + '</div>' +
     '</div></div>' +
-    '<div class="rent-wrap"><table class="rent-table"><tr><th>ITEM / SIZE</th><th>QTY / BAL</th><th>@</th><th>UNIT RATE</th><th>PER DAY</th><th>AMOUNT</th></tr>' + rows +
+    '<div class="rent-wrap"><table class="rent-table"><thead><tr><th>ITEM / SIZE</th><th>QTY / BAL</th><th>@</th><th>UNIT RATE</th><th>PER DAY</th><th>AMOUNT</th></tr></thead><tbody>' + rows +
       '<tr class="rent-total"><td colspan="5" style="text-align:right">TOTAL · ભાડાની રકમ</td><td>' + Math.round(num(b.amount)).toLocaleString("en-IN") + '</td></tr>' +
-    '</table></div>' +
+    '</tbody></table></div>' +
     (b.note ? '<div class="notes">' + esc(b.note) + '</div>' : "") +
     '<div class="notes gu"><b>નોંધ :</b> દર મહિનાની ૧ થી ૧૦ તારીખ સુધીમાં બિલ ચુકવવાનું રહેશે.</div>' +
     '<div class="sign"><div class="sig-box"><div class="sig-line red gu">લેનારની સહી</div></div>' +
