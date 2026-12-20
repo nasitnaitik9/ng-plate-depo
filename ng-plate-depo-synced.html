@@ -382,45 +382,67 @@
   /* ---------- Phone-first polish (register + thumb nav) ---------- */
   .scroll-hint{display:none}
   @media screen and (max-width:640px){
-    body{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
-    .wrap{padding:8px 8px 24px}
-    .book-head{padding:10px}
-    .save-note{font-size:13px;padding:9px 11px;margin-top:10px}
-    .card{padding:12px 10px;margin-bottom:10px}
-    .sub{font-size:13.5px}
-    input,select,textarea{min-height:52px;font-size:16px;border-radius:12px}
-    button.btn{min-height:54px;font-size:16px}
-    button.btn.small{min-height:50px;font-size:15px;padding:10px 16px}
-    .actions button{min-height:48px}
+    body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));font-size:15px}
+    .wrap{padding:7px 7px 18px}
+    .book-head{padding:9px 10px}
+    .book-head h1{font-size:26px}
+    .tagline{font-size:11.5px;padding:2px 7px;margin-top:4px}
+    .addr{font-size:12.5px;margin-top:5px}
+    .mobiles{font-size:12.5px;line-height:1.35}
+    .save-note{font-size:12.5px;padding:8px 10px;margin-top:8px;line-height:1.4}
+    .card{padding:10px 9px;margin-bottom:9px;border-radius:12px}
+    .card h2{font-size:17px}
+    .card h2 .gu{font-size:15px}
+    .sub{font-size:13px;margin-bottom:10px;line-height:1.4}
+    label.f{font-size:12.5px;margin-bottom:9px}
+    input,select,textarea{min-height:44px;font-size:16px;border-radius:10px;padding:8px 10px;margin-top:4px}
+    textarea{min-height:54px}
+    button.btn{min-height:46px;font-size:15px;padding:10px 14px;border-radius:11px}
+    button.btn.small{min-height:42px;font-size:14px;padding:8px 12px}
+    .btn-row{gap:8px}
+    .actions{gap:6px;margin-top:8px}
+    .actions button{min-height:42px;font-size:13px;padding:7px 10px}
+    .stats{gap:7px;margin-bottom:10px}
+    .stat{padding:9px 10px;border-radius:11px}
+    .stat .n{font-size:22px}
+    .stat .l{font-size:11.5px}
+    .item{padding:10px 11px;margin-bottom:8px;border-radius:11px}
+    .item .title{font-size:15.5px}
+    .item .meta{font-size:12.5px;line-height:1.45}
+    .item .amt{font-size:15.5px}
+    .chip{font-size:12.5px;padding:3px 8px}
+    .type-toggle{gap:8px;margin-bottom:12px}
+    .type-toggle button{min-height:48px;font-size:15.5px;padding:6px}
+    .type-toggle button .gu{font-size:12px}
     /* Bottom thumb navigation: 7 tabs, 4 + 3 */
     nav.tabs{
       position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;
-      grid-template-columns:repeat(4,1fr);gap:6px;margin:0;
-      padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));
+      grid-template-columns:repeat(4,1fr);gap:5px;margin:0;
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
       background:rgba(255,255,255,.97);border-top:2px solid var(--blue);
       box-shadow:0 -6px 22px rgba(24,42,107,.20);
     }
-    nav.tabs button{min-height:52px;font-size:13px;padding:6px 1px;border-radius:11px;line-height:1.15}
-    nav.tabs button .gu{font-size:10.5px;margin-top:2px}
-    #toast{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+    nav.tabs button{min-height:44px;font-size:12.5px;padding:5px 1px;border-radius:10px;line-height:1.12}
+    nav.tabs button .gu{font-size:10px;margin-top:1px}
+    #toast{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
     /* Register filters: party full width, dates + filters paired, big taps */
     .reg-filters{grid-template-columns:1fr 1fr;gap:0 8px}
-    .reg-filters label.f{margin-bottom:10px;font-size:12.5px}
+    .reg-filters label.f{margin-bottom:8px;font-size:12px}
     .reg-filters label.f:first-child{grid-column:1/-1}
-    .reg-filters input,.reg-filters select{min-height:54px;padding:10px}
-    .reg-meta{gap:8px;margin:6px 0 10px}
-    .reg-meta .count{font-size:14px}
+    .reg-filters input,.reg-filters select{min-height:44px;padding:8px 9px}
+    .reg-meta{gap:7px;margin:4px 0 8px}
+    .reg-meta .count{font-size:13px}
     .reg-meta .btn{flex:1 1 170px}
     /* Summary: 3 small cards in one row */
-    .reg-summary{gap:6px;margin-bottom:8px}
-    .reg-summary .rs{padding:8px 3px;border-radius:11px}
-    .reg-summary .rs .n{font-size:21px}
-    .reg-summary .rs .l{font-size:10.5px;line-height:1.3}
+    .reg-summary{gap:5px;margin-bottom:7px}
+    .reg-summary .rs{padding:7px 2px;border-radius:10px}
+    .reg-summary .rs .n{font-size:19px}
+    .reg-summary .rs .l{font-size:10px;line-height:1.25}
     .scroll-hint{
       display:flex;justify-content:center;gap:8px;align-items:center;
-      font-size:13px;font-weight:900;color:var(--blue-dark);
+      font-size:12px;font-weight:900;color:var(--blue-dark);
       background:#fff3d6;border:1.5px dashed #e0a100;border-radius:999px;
-      padding:7px 10px;margin:0 0 8px;text-align:center;
+      padding:6px 8px;margin:0 0 7px;text-align:center;
     }
     /* Register table: fixed column widths, solid sticky NAME (left) +
        CL. BAL. (right); middle columns scroll cleanly underneath. */
@@ -429,18 +451,25 @@
       -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
       scrollbar-width:thin;border-radius:10px;
     }
-    table.register-table{font-size:13.5px}
-    table.register-table th,table.register-table td{padding:8px 4px}
-    table.register-table thead th{font-size:11.5px;height:52px}
-    table.register-table tbody td{font-size:14px}
-    table.register-table td.c-name{font-size:13px;white-space:normal;word-break:break-word}
-    table.register-table td.c-cl{font-size:15px}
-    .run-bal{font-size:11px}
-    .src-chip{font-size:10px}
+    table.register-table{font-size:12.5px}
+    table.register-table th,table.register-table td{padding:6px 3px}
+    table.register-table .c-name{width:92px;min-width:92px;max-width:92px}
+    table.register-table .c-op{width:58px;min-width:58px;max-width:58px}
+    table.register-table .c-ch{width:66px;min-width:66px;max-width:66px}
+    table.register-table .c-tot{width:68px;min-width:68px;max-width:68px}
+    table.register-table .c-cl{width:64px;min-width:64px;max-width:64px}
+    table.register-table thead th{font-size:10.5px;height:44px;line-height:1.2}
+    table.register-table thead tr:nth-child(2) th{top:44px}
+    table.register-table tbody td{font-size:13px}
+    table.register-table td.c-name{font-size:12px;white-space:normal;word-break:break-word}
+    table.register-table td.c-cl{font-size:14px}
+    .run-bal{font-size:10px;margin-top:1px}
+    .src-chip{font-size:9.5px;margin-top:1px}
   }
   @media screen and (max-width:380px){
-    nav.tabs button{font-size:12px}
-    .reg-summary .rs .n{font-size:19px}
+    nav.tabs button{font-size:11.5px;min-height:42px}
+    .reg-summary .rs .n{font-size:17px}
+    .card{padding:9px 8px}
   }
 
 
@@ -484,9 +513,15 @@
   .pd-money{display:grid;gap:10px}
   @media(min-width:900px){.pd-money{grid-template-columns:1fr 1fr}}
   @media(max-width:640px){
-    .pd-cards{gap:8px}.pd-card{padding:12px 6px}.pd-card .l{font-size:13px}
-    table.pd-table{min-width:430px} table.pd-table th,table.pd-table td{padding:10px 7px;font-size:14.5px}
-    .pd-filter button{font-size:13.5px;min-height:54px}
+    .pd-cards{gap:7px;margin:10px 0}.pd-card{padding:10px 5px;border-radius:12px}.pd-card .n{font-size:26px}.pd-card.paisa .n{font-size:20px}.pd-card .l{font-size:12.5px}.pd-card .s{font-size:11px}
+    .pd-name{font-size:23px}.pd-meta{font-size:13px;line-height:1.5}
+    .pd-formula{font-size:13.5px;padding:7px 10px;margin-bottom:10px}
+    table.pd-table{min-width:400px} table.pd-table th,table.pd-table td{padding:8px 6px;font-size:13.5px}
+    table.pd-table td.baki-cell{font-size:16px}
+    .pd-filter{gap:6px;margin-bottom:9px}
+    .pd-filter button{font-size:13px;min-height:44px}
+    .pd-history{gap:8px}.pd-entry{padding:10px 11px}.pd-entry .date{font-size:15px}.pd-entry .qty{font-size:20px}
+    .pd-running{font-size:13.5px;padding:7px 9px}
   }
 
   @page{size:A4 portrait;margin:10mm}
@@ -2243,10 +2278,13 @@ function registerTableHTML(r){
   });
   totalCells += '<td class="c-tot pos">+' + r.totIssued + '</td><td class="c-tot neg">-' + r.totReceived + '</td>' +
     '<td class="c-cl">' + clTotal + '</td>';
-  var tableW = 110 + 70 + r.cols.length * 78 + 80 + 80 + 76;
-  var colgroup = '<colgroup><col style="width:110px"><col style="width:70px">' +
-    r.cols.map(function(){ return '<col style="width:78px">'; }).join("") +
-    '<col style="width:80px"><col style="width:80px"><col style="width:76px"></colgroup>';
+  var compact = window.innerWidth <= 640;
+  var wName = compact ? 92 : 110, wOp = compact ? 58 : 70,
+      wCh = compact ? 66 : 78, wTot = compact ? 68 : 80, wCl = compact ? 64 : 76;
+  var tableW = wName + wOp + r.cols.length * wCh + wTot + wTot + wCl;
+  var colgroup = '<colgroup><col style="width:' + wName + 'px"><col style="width:' + wOp + 'px">' +
+    r.cols.map(function(){ return '<col style="width:' + wCh + 'px">'; }).join("") +
+    '<col style="width:' + wTot + 'px"><col style="width:' + wTot + 'px"><col style="width:' + wCl + 'px"></colgroup>';
   return '<div class="reg-wrap"><table class="register-table" style="width:' + tableW + 'px;min-width:' + tableW + 'px">' +
     colgroup + '<thead>' + head + '</thead><tbody>' + rows +
     '<tr class="reg-total">' + totalCells + '</tr></tbody></table></div>';
@@ -2259,6 +2297,14 @@ function registerSummaryHTML(r){
     '<p class="sub" style="margin:0 0 8px">શરૂઆત બાકી (OP) ' + r.totOp + ' + આપ્યું ' + r.totIssued +
     ' − પાછું આવ્યું ' + r.totReceived + ' = <b>બાકી ' + r.totCl + '</b>. Darek challan niche te samay ni બાકી (running balance) pan dekhay chhe.</p>';
 }
+var regResizeTimer = null, regWasCompact = window.innerWidth <= 640;
+window.addEventListener("resize", function(){
+  var nowCompact = window.innerWidth <= 640;
+  if(nowCompact === regWasCompact) return;
+  regWasCompact = nowCompact;
+  clearTimeout(regResizeTimer);
+  regResizeTimer = setTimeout(function(){ if($("regBody")) renderRegister(); }, 150);
+});
 function renderRegister(){
   if(!$("regParty")) return;
   var names = allPartyNames();
