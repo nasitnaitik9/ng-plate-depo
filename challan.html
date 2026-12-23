@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="gu"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://szreaxwwbslcftntdont.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0d1226">
 <title>NG Challan · Plate Depo</title><link rel="preconnect" href="https://szreaxwwbslcftntdont.supabase.co" crossorigin><link rel="dns-prefetch" href="https://szreaxwwbslcftntdont.supabase.co">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -16,6 +18,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .lockcard p{color:#667;margin:0 0 18px;font-size:14px}
 input,select,textarea{font-size:16px;width:100%;padding:12px;border:1.5px solid #d5d9ea;border-radius:12px;background:#fff;color:#141a33;outline:none}
 input:focus,select:focus,textarea:focus{border-color:#1b2a6b}
+button:focus-visible{outline:3px solid #e8c85a;outline-offset:2px}
 .btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:#1b2a6b;color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}
 .btn.gold{background:linear-gradient(135deg,#c9a227,#e8c85a);color:#1b2a6b}
 .btn.light{background:#eef0fa;color:#1b2a6b}
@@ -75,18 +78,18 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
  .phead img{width:74px;height:74px;border-radius:50%;object-fit:cover}
  .phead h1{margin:0;font-size:26px;color:#1b2a6b;letter-spacing:1px}
  .phead p{margin:2px 0;font-size:12.5px}
- .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:12px 0;font-size:14px}
+ .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
  .pgrid b{color:#1b2a6b}
  #printArea table th{background:#1b2a6b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #printArea td,#printArea th{padding:6px 9px;font-size:14px}
- .sign{display:flex;justify-content:space-between;margin-top:44px;font-size:13px}
+ #printArea td,#printArea th{padding:5px 9px;font-size:14px}
+ .sign{display:flex;justify-content:space-between;gap:18px;margin-top:36px;font-size:13px;overflow-wrap:anywhere}
  .notes{font-size:11.5px;color:#333;margin-top:12px;line-height:1.5}
 }
 </style></head><body>
 <div id="lock" class="lock"><div class="lockcard" id="lockCard">
 <img src="data:image/jpeg;base64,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" alt="NG">
 <h1>N. G. PLATE DEPO</h1><p style="color:#1b2a6b;font-weight:800;font-size:15px;margin:2px 0 4px">Online Member Login</p><p>Challan · This page is private.<br>Enter password to open.</p>
-<input id="pw" type="password" inputmode="numeric" placeholder="Password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<input id="pw" type="password" inputmode="numeric" maxlength="256" aria-label="Password" placeholder="Password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 <button class="btn gold" id="unlockBtn" onclick="unlock()">Unlock</button>
 <p id="pwErr" style="color:#b3261e;margin-top:10px;display:none">Wrong password</p>
 </div></div>
@@ -102,14 +105,14 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <button id="typeIssue" class="on" onclick="setType('Issue')">Issue · આપ્યા</button>
 <button id="typeReturn" onclick="setType('Return')">Return · પાછા આવ્યા</button></div>
 <div class="grid">
-<div><label>Challan No. · ચલણ નંબર</label><input id="fNo" inputmode="numeric"></div>
-<div><label>Date · તારીખ</label><input id="fDate" type="date"></div>
-<div class="full"><label>Party Name · નામ</label><div class="pwrap"><input id="fParty" placeholder="Party nu naam lakho ke select karo" autocomplete="off" oninput="debounce('pdrop',partyDrop)" onfocus="partyDrop()"><button type="button" class="parrow" onclick="togglePartyDrop(event)" aria-label="Saved parties">▾</button><div id="partyDrop" class="pdrop"></div></div></div>
-<div class="full"><label>Site · સાઈટ</label><input id="fSite" placeholder="Site"></div>
-<div class="full"><label>Address · એડ્રેસ</label><input id="fAddress" placeholder="Address"></div>
-<div><label>Hastak · હસ્તક</label><input id="fHastak"></div>
-<div><label>GSTIN / Mobile</label><input id="fGstin"></div>
-<div class="full"><label>Vigat · વિગત</label><input id="fVigat" placeholder="Vigat"></div>
+<div><label for="fNo">Challan No. · ચલણ નંબર</label><input id="fNo" inputmode="numeric" maxlength="20" autocomplete="off"></div>
+<div><label for="fDate">Date · તારીખ</label><input id="fDate" type="date"></div>
+<div class="full"><label for="fParty">Party Name · નામ</label><div class="pwrap"><input id="fParty" maxlength="120" placeholder="Party nu naam lakho ke select karo" autocomplete="off" oninput="debounce('pdrop',partyDrop)" onfocus="partyDrop()"><button type="button" class="parrow" onclick="togglePartyDrop(event)" aria-label="Saved parties">▾</button><div id="partyDrop" class="pdrop"></div></div></div>
+<div class="full"><label for="fSite">Site · સાઈટ</label><input id="fSite" maxlength="200" autocomplete="off" placeholder="Site"></div>
+<div class="full"><label for="fAddress">Address · એડ્રેસ</label><input id="fAddress" maxlength="500" autocomplete="off" placeholder="Address"></div>
+<div><label for="fHastak">Hastak · હસ્તક</label><input id="fHastak" maxlength="120" autocomplete="off"></div>
+<div><label for="fGstin">GSTIN / Mobile</label><input id="fGstin" maxlength="30" autocomplete="off" autocapitalize="characters"></div>
+<div class="full"><label for="fVigat">Vigat · વિગત</label><input id="fVigat" maxlength="300" autocomplete="off" placeholder="Vigat"></div>
 </div></div>
 
 <div class="card"><h2>Plates · પ્લેટ</h2>
@@ -118,48 +121,54 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <tr class="total"><td>Total · ટોટલ</td><td id="totalQty" style="text-align:center">0</td></tr></table></div>
 
 <div class="card"><h2>Transport · ટ્રાન્સપોર્ટ વિગત</h2><div class="grid">
-<div class="full"><label>Vehicle No. · ગાડી નંબર</label><input id="fVehicle"></div>
-<div><label>Driver Name · ડ્રાઈવર નામ</label><input id="fDriver"></div>
-<div><label>Driver Number · ડ્રાઈવર નંબર</label><input id="fDriverNo" inputmode="tel"></div>
-<div class="full"><label>Banavnar nu naam · Made by · બનાવનાર</label><input id="fMadeBy" placeholder="Challan kone banavyu?"></div>
+<div class="full"><label for="fVehicle">Vehicle No. · ગાડી નંબર</label><input id="fVehicle" maxlength="20" autocomplete="off" autocapitalize="characters"></div>
+<div><label for="fDriver">Driver Name · ડ્રાઈવર નામ</label><input id="fDriver" maxlength="120" autocomplete="off"></div>
+<div><label for="fDriverNo">Driver Number · ડ્રાઈવર નંબર</label><input id="fDriverNo" inputmode="tel" maxlength="20" autocomplete="off"></div>
+<div class="full"><label for="fMadeBy">Banavnar nu naam · Made by · બનાવનાર</label><input id="fMadeBy" maxlength="120" autocomplete="off" placeholder="Challan kone banavyu?"></div>
 </div>
 <button class="btn gold" onclick="saveChallan()">💾 Save Challan</button>
 <button class="btn" onclick="printCurrent()">🖨️ Print / PDF</button>
 <button class="btn green" onclick="shareWhatsApp()">WhatsApp Share</button>
-<button class="btn light" onclick="newChallan()">+ New Challan</button>
+<button class="btn light" onclick="confirmNewChallan()">+ New Challan</button>
 </div>
 
 <div class="card"><h2>Saved Challans · સેવ કરેલા ચલણ</h2>
-<input id="search" placeholder="Search party / number / site" oninput="debounce('list',renderList)" style="margin-bottom:12px">
+<input id="search" maxlength="120" autocomplete="off" placeholder="Search party / number / site" oninput="debounce('list',renderList)" style="margin-bottom:12px">
 <div id="list"></div></div>
 </div>
 <div id="tabParty" style="display:none">
 <div class="card"><h2 id="partyFormTitle">Navi Party · New Party</h2><div class="grid">
-<div class="full"><label>Party Name · નામ</label><input id="pName" placeholder="Party nu naam"></div>
-<div class="full"><label>Site · સાઈટ</label><input id="pSite" placeholder="Site"></div>
-<div class="full"><label>Address · એડ્રેસ</label><input id="pAddress" placeholder="Address"></div>
-<div><label>Hastak · હસ્તક</label><input id="pHastak"></div>
-<div><label>GSTIN / Mobile</label><input id="pGstin"></div>
+<div class="full"><label for="pName">Party Name · નામ</label><input id="pName" maxlength="120" autocomplete="off" placeholder="Party nu naam"></div>
+<div class="full"><label for="pSite">Site · સાઈટ</label><input id="pSite" maxlength="200" autocomplete="off" placeholder="Site"></div>
+<div class="full"><label for="pAddress">Address · એડ્રેસ</label><input id="pAddress" maxlength="500" autocomplete="off" placeholder="Address"></div>
+<div><label for="pHastak">Hastak · હસ્તક</label><input id="pHastak" maxlength="120" autocomplete="off"></div>
+<div><label for="pGstin">GSTIN / Mobile</label><input id="pGstin" maxlength="30" autocomplete="off" autocapitalize="characters"></div>
 </div>
 <button class="btn gold" onclick="savePartyForm()">💾 Save Party</button>
 <button class="btn light" onclick="clearPartyForm()">+ New Party</button>
 </div>
 <div class="card"><h2>Saved Parties · સેવ કરેલી પાર્ટી</h2>
-<input id="pSearch" placeholder="Search party / site / mobile" oninput="debounce('plist',renderParties)" style="margin-bottom:12px">
+<input id="pSearch" maxlength="120" autocomplete="off" placeholder="Search party / site / mobile" oninput="debounce('plist',renderParties)" style="margin-bottom:12px">
 <div id="pList"></div></div>
 </div>
 <div class="card"><h2>Backup · બેકઅપ</h2><p style="margin:0 0 12px">Data online save thay chhe — badha members ne same dekhay. <span id="syncStatus"></span> Athvadiye ek var backup download kari rakho.</p><button class="btn gold" onclick="downloadBackup()">⬇️ Backup Download</button><button class="btn light" onclick="document.getElementById('restoreFile').click()">⬆️ Backup Restore</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></div>
 <button class="btn light" onclick="lockNow()">Lock</button>
 </div>
-<div id="printArea"></div><div class="toast" id="toast"></div>
+<div id="printArea"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 var NG_LOGO=document.querySelector(".lockcard img").src;document.querySelectorAll(".head img").forEach(function(i){i.src=NG_LOGO});
 var SIZES=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","6 x 3"];
 var KEY="ng-challan-only-v1", PKEY="ng-challan-parties-v1", type="Issue", editId=null, editPartyId=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function jsq(v){return esc(String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'"))}
-function num(v){var n=parseInt(v,10);return isNaN(n)||n<0?0:n}
+/* Single-line clean string: strips control chars/newlines (WhatsApp/print
+   line-spoofing, handler break-out) and caps length. */
+function cleanStr(v,max){var t=String(v==null?"":v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g," ").trim();
+ return max&&t.length>max?t.slice(0,max).trim():t}
+function validDate(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return"";
+ var p=d.split("-"),dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+ return dt.getUTCFullYear()===+p[0]&&dt.getUTCMonth()===+p[1]-1&&dt.getUTCDate()===+p[2]?d:""}
+function num(v){var n=parseInt(v,10);return isNaN(n)||n<0?0:Math.min(n,99999)}
 function totalOf(c){if(c&&c.items){var t=0;SIZES.forEach(function(s){t+=num(c.items[s])});return t}return num(c&&c.total)}
 function uid(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 var _rawCache={},_dataCache={},_searchCache=new WeakMap(),_debTimers={};
@@ -180,7 +189,7 @@ function todayIST(){var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Ko
  parts.forEach(function(x){o[x.type]=x.value});return o.year+"-"+o.month+"-"+o.day}
 function nextNo(){var a=load(),m=0;a.forEach(function(c){var n=parseInt(c.no,10);if(n>m)m=n});return m+1}
 var _toastTimer=null;
-function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);
+function toast(m){if(!unlocked&&!unlocking)return;var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);
  _toastTimer=setTimeout(function(){t.style.display="none"},2200)}
 /* lock */
 
@@ -188,7 +197,7 @@ function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clear
 var SUPABASE_URL="https://szreaxwwbslcftntdont.supabase.co";
 var SUPABASE_PUBLISHABLE_KEY="sb_publishable_F80JuDemePKuoCFEVAI_eA_AdrOSdoJ";
 var MEMBER_EMAIL="ngmembers@ngplatedepo.local";
-var sync={token:null,refresh:null,expiresAt:0,known:null,base:null,dirty:false,saving:false,queued:false,pollTimer:null,retryTimer:null,pushTimer:null,forceReplace:false};
+var sync={token:null,refresh:null,expiresAt:0,known:null,base:null,dirty:false,saving:false,queued:false,pollTimer:null,retryTimer:null,pushTimer:null,forceReplace:false,pendingStamp:null,polling:false};
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function canon(o){if(Array.isArray(o))return"["+o.map(canon).join(",")+"]";
  if(o&&typeof o==="object")return"{"+Object.keys(o).sort().map(function(k){
@@ -209,10 +218,10 @@ function timedFetch(url,options){
 function signInOnline(pw){
  return timedFetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:sbHeaders(),
   body:JSON.stringify({email:MEMBER_EMAIL,password:pw+pw})}).then(function(res){
-  return res.text().then(function(t){if(!res.ok)throw new Error(res.status===400||res.status===401?"auth":"online");
+  return res.text().then(function(t){if(!res.ok)throw new Error(res.status===429?"rate":res.status===400||res.status===401?"auth":"online");
    var j=JSON.parse(t);if(!j.access_token)throw new Error("auth");
    sync.token=j.access_token;sync.refresh=j.refresh_token||null;
-   sync.expiresAt=Date.now()+((j.expires_in||3600)*1000);return j})})}
+   sync.expiresAt=Date.now()+(Math.min(Math.max(+j.expires_in||3600,60),86400)*1000);return j})})}
 var refreshPromise=null;
 function refreshToken(){
  if(refreshPromise)return refreshPromise;
@@ -220,8 +229,9 @@ function refreshToken(){
  refreshPromise=timedFetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:sbHeaders(),
   body:JSON.stringify({refresh_token:sync.refresh})}).then(function(res){
   return res.text().then(function(t){refreshPromise=null;if(!res.ok)throw new Error("session");
-   var j=JSON.parse(t);sync.token=j.access_token;if(j.refresh_token)sync.refresh=j.refresh_token;
-   sync.expiresAt=Date.now()+((j.expires_in||3600)*1000);return j})},
+   var j=JSON.parse(t);if(!j.access_token)throw new Error("session");
+   sync.token=j.access_token;if(j.refresh_token)sync.refresh=j.refresh_token;
+   sync.expiresAt=Date.now()+(Math.min(Math.max(+j.expires_in||3600,60),86400)*1000);return j})},
   function(e){refreshPromise=null;throw e});
  return refreshPromise}
 function restFetch(path,options,retried){
@@ -241,8 +251,10 @@ function createRow(data){
  return restFetch("/rest/v1/app_state?select=data,updated_at",{method:"POST",
   headers:{"Prefer":"return=representation"},body:JSON.stringify({id:ROW_ID,data:data})})
  .then(function(res){return res.text().then(function(t){
+  if(res.status===409)throw new Error("exists");
   if(!res.ok)throw new Error("create "+res.status);
-  return JSON.parse(t||"[]")[0]})})}
+  var rows=JSON.parse(t||"[]");if(!rows.length)throw new Error("create empty");
+  return rows[0]})})}
 function patchRow(data,known){
  var path="/rest/v1/app_state?id=eq."+ROW_ID+"&select=data,updated_at"+(known?"&updated_at=eq."+encodeURIComponent(known):"");
  return restFetch(path,{method:"PATCH",headers:{"Prefer":"return=representation"},
@@ -278,34 +290,45 @@ function persistBase(){try{localStorage.setItem(BASE_KEY,JSON.stringify(sync.bas
 function loadBase(){try{return JSON.parse(localStorage.getItem(BASE_KEY))}catch(e){return null}}
 function setDirty(d){sync.dirty=d;
  try{if(d)localStorage.setItem(DIRTY_KEY,"1");else localStorage.removeItem(DIRTY_KEY)}catch(e){}}
-function applyData(data,render){
+function applyData(data,render){data=normalizeData(data);
  setLocalData(data);sync.base=clone(data);persistBase();
  if(render)renderAll();
  setSyncStatus("Online ✓ Badha members ne same data dekhay chhe.")}
-function loadRemote(){
+function seedLocalParties(local){
+ if(local.parties.length||!local.challans.length)return local;
+ var seen=Object.create(null),parties=[];
+ local.challans.forEach(function(c){var k=normName(c.party);
+  if(k&&!seen[k]){seen[k]=1;parties.push({id:uid("p"),name:c.party,site:c.site||"",
+   address:c.address||"",hastak:c.hastak||"",gstin:c.gstin||""})}});
+ local.parties=parties;return local}
+function loadRemote(retried){
  setSyncStatus("Online data load thay chhe…");
  return fetchRow().then(function(row){
   var local=getLocalData();
   if(!row){
+   local=seedLocalParties(local);
    return createRow(local).then(function(created){
     sync.known=created.updated_at;applyData(created.data,false);
-    localStorage.setItem(MIGRATED_KEY,"1");setDirty(false);return created})}
+    try{localStorage.setItem(MIGRATED_KEY,"1")}catch(e){}setDirty(false);setForce(false);return created},
+   function(e){if(e&&e.message==="exists"&&!retried)return loadRemote(true);throw e})}
   sync.known=row.updated_at;
   var remote=normalizeData(row.data);
   var wasDirty=false;try{wasDirty=!!localStorage.getItem(DIRTY_KEY)}catch(e){}
   var migrated=false;try{migrated=!!localStorage.getItem(MIGRATED_KEY)}catch(e){}
   if(wasDirty){
-   /* Offline changes pending: merge them onto latest remote, then push. */
+   /* Offline changes pending: merge them onto latest remote, then push.
+      A pending backup-restore (force) replaces remote instead of merging,
+      so records the restore deleted do not come back. */
    sync.base=loadBase()||remote;
-   var merged=mergeData(sync.base,local,remote,false);
-   setLocalData(merged);setDirty(true);
-   localStorage.setItem(MIGRATED_KEY,"1");
+   if(!sync.forceReplace)setLocalData(mergeData(sync.base,local,remote,false));
+   setDirty(true);
+   try{localStorage.setItem(MIGRATED_KEY,"1")}catch(e){}
    return pushSync(true).then(function(){return row})}
   if(!migrated){
    /* First online open on this phone: upload local-only records,
       remote wins on conflicts so other members' data is safe. */
-   var m2=mergeData(emptyData(),local,remote,true);
-   localStorage.setItem(MIGRATED_KEY,"1");
+   var m2=mergeData(emptyData(),seedLocalParties(local),remote,true);
+   try{localStorage.setItem(MIGRATED_KEY,"1")}catch(e){}
    if(canon(m2)!==canon(remote)){
     setLocalData(m2);sync.base=remote;persistBase();setDirty(true);
     return pushSync(true).then(function(){return row})}
@@ -330,7 +353,11 @@ function pushSync(immediate){
  var localAtStart=clone(getLocalData());
  var force=sync.forceReplace;
  return fetchRow().then(function(row){
-  if(!row)return createRow(getLocalData());
+  if(!row)return createRow(getLocalData()).then(function(c){return c},function(e){
+   if(!e||e.message!=="exists")throw e;
+   return fetchRow().then(function(row2){if(!row2)throw e;
+    var m=force?getLocalData():mergeData(sync.base||normalizeData(row2.data),getLocalData(),normalizeData(row2.data),false);
+    return patchRow(m,row2.updated_at).then(function(sv){if(!sv)throw new Error("conflict");return sv})})});
   if(force)return patchRow(getLocalData(),row.updated_at).then(function(saved){
    if(saved)return saved;
    return fetchRow().then(function(row2){
@@ -353,11 +380,11 @@ function pushSync(immediate){
   /* Edits made while this push was in flight must not be overwritten
      by the saved snapshot: re-merge them on top and push again. */
   var mergedNow=canon(current)===canon(localAtStart)?data
-   :(force?current:mergeData(baseAtStart||localAtStart,current,data,false));
+   :((force||sync.forceReplace)?current:mergeData(baseAtStart||localAtStart,current,data,false));
   if(canon(mergedNow)!==canon(data)){
    setLocalData(mergedNow);sync.base=clone(data);persistBase();setDirty(true);
    renderAll();sync.queued=false;return pushSync(false)}
-  sync.forceReplace=false;
+  setForce(false);
   var changed=canon(data)!==canon(current);
   applyData(data,changed);setDirty(false);
   if(sync.queued){sync.queued=false;return pushSync(false)}
@@ -382,29 +409,58 @@ function pollSync(){
   if(!res.ok)throw new Error("poll");
   var rows=JSON.parse(t||"[]");
   var stamp=rows.length?rows[0].updated_at:null;
-  if(!stamp||stamp===sync.known)return null;
+  if(!stamp||stamp===sync.known||stamp===sync.pendingStamp)return null;
   return fetchRow()})})
  .then(function(row){
   if(!row||row.updated_at===sync.known)return;
   if(!unlocked||sync.saving||sync.dirty)return;
-  if(isEditing()){setSyncStatus("Bija member e data update karyu. Typing puru karo etle load thase.");return}
-  sync.known=row.updated_at;applyData(normalizeData(row.data),true);
+  if(isEditing()){sync.pendingStamp=row.updated_at;
+   setSyncStatus("Bija member e data update karyu. Typing puru karo etle load thase.");return}
+  sync.pendingStamp=null;sync.known=row.updated_at;applyData(normalizeData(row.data),true);
   toast("Bija member e update karyu ✓")})
  .catch(function(e){if(e&&e.message==="session")sessionExpired();
   else setSyncStatus("Online check nahi thayu. Internet check karo.")}).then(function(){sync.polling=false},function(){sync.polling=false})}
 function startPoll(){stopPoll();sync.pollTimer=setInterval(pollSync,15000)}
 function stopPoll(){if(sync.pollTimer)clearInterval(sync.pollTimer);sync.pollTimer=null}
-document.addEventListener("focusout",function(){setTimeout(pollSync,400)});
+document.addEventListener("focusout",function(){sync.pendingStamp=null;setTimeout(pollSync,400)});
+window.addEventListener("online",function(){if(unlocked&&sync.token){if(sync.dirty)pushSync(false);else pollSync()}});
+window.addEventListener("offline",function(){if(unlocked)setSyncStatus("Internet bandh chhe. Data phone ma save chhe, online ave etle sync thase.")});
 
 var ROW_ID=2;
-var BASE_KEY=KEY+"-base",DIRTY_KEY=KEY+"-dirty",MIGRATED_KEY=KEY+"-online-v1";
+var BASE_KEY=KEY+"-base",DIRTY_KEY=KEY+"-dirty",MIGRATED_KEY=KEY+"-online-v1",FORCE_KEY=KEY+"-force";
+function setForce(v){sync.forceReplace=!!v;
+ try{if(v)localStorage.setItem(FORCE_KEY,"1");else localStorage.removeItem(FORCE_KEY)}catch(e){}}
+try{sync.forceReplace=!!localStorage.getItem(FORCE_KEY)}catch(e){}
 function emptyData(){return{challans:[],parties:[]}}
-function normalizeData(d){d=d||{};
- function rows(a,prefix){return (Array.isArray(a)?a:[])
-  .filter(function(x){return x&&typeof x==="object"&&!Array.isArray(x)})
-  .map(function(x,i){if(!x.id)x.id=prefix+"legacy-"+i+"-"+(x.no||normName(x.name)||"");return x})}
- return{challans:rows(d.challans,"c-"),parties:rows(d.parties,"p-")}}
-function getLocalData(){return{challans:load(),parties:loadParties()}}
+/* Whitelist-sanitize every record from remote/backup/local: remote data is
+   member-controlled, so cap lengths, coerce types, rebuild items, recompute
+   totals, drop nameless parties, and make ids unique+stable for merging. */
+function cleanChallan(c){
+ var items={},total=0;
+ SIZES.forEach(function(sz){items[sz]=num(c.items&&typeof c.items==="object"?c.items[sz]:0);total+=items[sz]});
+ function ts(v){var n=+v;return isFinite(n)&&n>0?Math.min(n,4102444800000):0}
+ return{id:cleanStr(c.id,80),type:c.type==="Return"?"Return":"Issue",
+  no:cleanStr(c.no,20),date:validDate(cleanStr(c.date,10)),party:cleanStr(c.party,120),
+  site:cleanStr(c.site,200),address:cleanStr(c.address,500),hastak:cleanStr(c.hastak,120),
+  gstin:cleanStr(c.gstin,30),vigat:cleanStr(c.vigat,300),items:items,total:total,
+  vehicle:cleanStr(c.vehicle,20),driver:cleanStr(c.driver,120),driverNo:cleanStr(c.driverNo,20),
+  madeBy:cleanStr(c.madeBy,120),createdAt:ts(c.createdAt),updatedAt:ts(c.updatedAt)}}
+function cleanParty(pt){
+ return{id:cleanStr(pt.id,80),name:cleanStr(pt.name,120),site:cleanStr(pt.site,200),
+  address:cleanStr(pt.address,500),hastak:cleanStr(pt.hastak,120),gstin:cleanStr(pt.gstin,30)}}
+function normalizeData(d){d=d&&typeof d==="object"?d:{};
+ function rows(a,prefix,clean,keep){
+  var seen=Object.create(null),out=[];
+  (Array.isArray(a)?a.slice(0,prefix==="c-"?10000:5000):[]).forEach(function(x,i){
+   if(!x||typeof x!=="object"||Array.isArray(x))return;
+   var r=clean(x);if(keep&&!keep(r))return;
+   if(!r.id)r.id=prefix+"legacy-"+i+"-"+cleanStr(r.no||normName(r.name),40).replace(/[^a-z0-9]+/gi,"-");
+   if(seen[r.id])r.id=r.id+"-dup"+i;
+   seen[r.id]=1;out.push(r)});
+  return out}
+ return{challans:rows(d.challans,"c-",cleanChallan,null),
+  parties:rows(d.parties,"p-",cleanParty,function(r){return !!r.name})}}
+function getLocalData(){return normalizeData({challans:load(),parties:loadParties()})}
 function setLocalData(d){d=normalizeData(d);
  storeCached(KEY,d.challans);storeCached(PKEY,d.parties);
  try{localStorage.setItem(PKEY+"-seeded","1")}catch(e){}}
@@ -421,7 +477,7 @@ function mergeData(base,local,remote,preferRemote){
  return{challans:mergeRecords(base.challans,local.challans,remote.challans,
   function(c){return c.id},preferRemote),parties:dedup}}
 var autoNo=null;
-function renderAll(){$("partyDrop").style.display="none";renderList();if($("tabParty").style.display!=="none")renderParties();
+function renderAll(){if(!unlocked&&!unlocking)return;$("partyDrop").style.display="none";renderList();if($("tabParty").style.display!=="none")renderParties();
  if(!editId&&(!$("fNo").value||String($("fNo").value)===String(autoNo))){autoNo=nextNo();$("fNo").value=autoNo}}
 
 var pwFails=0,pwWaitUntil=0,pwTimer=null,unlocked=false,appStarted=false,hiddenAt=0,unlocking=false;
@@ -431,94 +487,132 @@ function clearLockWait(){pwFails=0;pwWaitUntil=0;try{localStorage.removeItem(LOC
 function startPwWait(){var e=$("pwErr");
  $("pw").disabled=true;$("unlockBtn").disabled=true;
  clearInterval(pwTimer);pwTimer=setInterval(function(){var sec=Math.ceil((pwWaitUntil-Date.now())/1000);
-  if(sec<=0){clearInterval(pwTimer);clearLockWait();$("pw").disabled=false;$("unlockBtn").disabled=false;e.style.display="none";$("pw").focus()}
+  if(sec<=0){clearInterval(pwTimer);pwWaitUntil=0;saveLockWait();$("pw").disabled=false;$("unlockBtn").disabled=false;e.style.display="none";$("pw").focus()}
   else e.textContent="Bau try thai gaya. "+sec+" second raah juo."},250);
  e.textContent="Bau try thai gaya. "+Math.ceil((pwWaitUntil-Date.now())/1000)+" second raah juo.";
  e.style.display="block"}
 (function restoreLockWait(){try{var w=JSON.parse(localStorage.getItem(LOCKWAIT_KEY));
- if(w&&w.until>Date.now()){pwFails=w.fails||3;pwWaitUntil=w.until;startPwWait()}
- else if(w&&w.fails)pwFails=w.fails}catch(e){}})();
+ if(w&&w.until>Date.now()){pwFails=Math.min(Math.max(+w.fails||3,3),20);
+  pwWaitUntil=Math.min(+w.until,Date.now()+240000);startPwWait()}
+ else if(w&&w.fails)pwFails=Math.min(Math.max(+w.fails||0,0),20)}catch(e){}})();
 function pwFail(){pwFails++;$("pw").value="";var e=$("pwErr"),c=$("lockCard");
  e.textContent="Wrong password";e.style.display="block";
  c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
  saveLockWait();
- if(pwFails>=3){pwWaitUntil=Date.now()+30000;saveLockWait();startPwWait()}
+ if(pwFails>=3){pwWaitUntil=Date.now()+Math.min(240,30*Math.pow(2,pwFails-3))*1000;saveLockWait();startPwWait()}
  else $("pw").focus()}
 function unlock(){if(unlocked||unlocking||Date.now()<pwWaitUntil)return;
  var pw=$("pw").value;if(!pw)return;
- unlocking=true;
+ $("pw").value="";unlocking=true;
  var btn=$("unlockBtn");btn.disabled=true;btn.textContent="Checking…";
  signInOnline(pw).then(function(){
   return loadRemote();
  }).then(function(){
-  unlocked=true;unlocking=false;clearLockWait();$("pw").value="";$("pwErr").style.display="none";
+  unlocked=true;unlocking=false;clearLockWait();$("pwErr").style.display="none";
   btn.disabled=false;btn.textContent="Unlock";showApp();startPoll();toast("Online member login ✓");
  }).catch(function(err){
   unlocking=false;
   btn.disabled=false;btn.textContent="Unlock";
+  sync.token=null;sync.refresh=null;sync.expiresAt=0;
   if(err&&err.message==="auth"){pwFail()}
-  else{sync.token=null;sync.refresh=null;
-   var e=$("pwErr");e.textContent="Online data load nahi thayu. Internet check kari fari try karo.";
-   e.style.display="block";$("pw").value="";$("pw").focus()}})}
+  else{var e=$("pwErr");
+   e.textContent=err&&err.message==="rate"?"Bau try thai gaya. Thodi vaar pachhi fari try karo."
+    :"Online data load nahi thayu. Internet check kari fari try karo.";
+   e.style.display="block";$("pw").focus()}})}
 function lockNow(){unlocked=false;hiddenAt=0;stopPoll();
- clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);sync.forceReplace=false;
- sync.token=null;sync.refresh=null;sync.known=null;
+ clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);
+ for(var k in _debTimers)clearTimeout(_debTimers[k]);
+ sync.token=null;sync.refresh=null;sync.known=null;sync.base=null;sync.pendingStamp=null;
+ editId=null;editPartyId=null;autoNo=null;
+ ["list","pList","partyDrop","printArea","sizeRows"].forEach(function(id){$(id).innerHTML=""});
+ ["search","pSearch","fNo","fDate","fParty","fSite","fAddress","fHastak","fGstin","fVigat",
+  "fVehicle","fDriver","fDriverNo","fMadeBy","pName","pSite","pAddress","pHastak","pGstin"]
+  .forEach(function(id){$(id).value=""});
+ $("partyDrop").style.display="none";$("totalQty").textContent="0";
+ $("partyFormTitle").textContent="Navi Party · New Party";setType("Issue");
+ var rf=$("restoreFile");if(rf)rf.value="";
+ $("toast").style.display="none";
  $("app").style.display="none";$("lock").style.display="flex";$("pw").value="";$("pwErr").style.display="none";setTimeout(function(){$("pw").focus()},50)}
 function showApp(){$("lock").style.display="none";$("app").style.display="block";
- if(!appStarted){appStarted=true;seedParties();newChallan();renderList();renderParties()}
- else{if(editId&&!load().some(function(x){return x.id===editId}))editId=null;
-  renderList();renderParties()}}
+ appStarted=true;seedParties();clearPartyForm();
+ $("tabChallan").style.display="block";$("tabParty").style.display="none";
+ $("tabBtnChallan").className="on";$("tabBtnParty").className="";
+ newChallan();renderList();renderParties()}
 document.addEventListener("visibilitychange",function(){
  if(document.hidden){if(unlocked)hiddenAt=Date.now()}
  else{if(unlocked&&hiddenAt&&Date.now()-hiddenAt>120000)lockNow();hiddenAt=0}});
 $("pw").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
 function setType(t){type=t;$("typeIssue").className=t==="Issue"?"on":"";$("typeReturn").className=t==="Return"?"on":""}
 function buildSizes(){$("sizeRows").innerHTML=SIZES.map(function(s,i){
- return '<tr><td class="sz">'+esc(s==="Patra"?"Patra · પતરા":s)+'</td><td><input id="q'+i+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" oninput="calcTotal()"></td></tr>'}).join("")}
-function qty(i){var v=parseInt($("q"+i).value,10);return isNaN(v)||v<0?0:v}
+ return '<tr><td class="sz">'+esc(s==="Patra"?"Patra · પતરા":s)+'</td><td><input id="q'+i+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" max="99999" oninput="calcTotal()"></td></tr>'}).join("")}
+function qty(i){return num($("q"+i).value)}
 function calcTotal(){var t=0;for(var i=0;i<SIZES.length;i++)t+=qty(i);$("totalQty").textContent=t;return t}
 function collect(){var items={};SIZES.forEach(function(s,i){items[s]=qty(i)});
- return{id:editId||uid("c"),type:type,no:$("fNo").value.trim(),date:$("fDate").value,
- party:$("fParty").value.trim(),site:$("fSite").value.trim(),address:$("fAddress").value.trim(),
- hastak:$("fHastak").value.trim(),gstin:$("fGstin").value.trim(),vigat:$("fVigat").value.trim(),
- items:items,total:calcTotal(),vehicle:$("fVehicle").value.trim(),driver:$("fDriver").value.trim(),driverNo:$("fDriverNo").value.trim(),madeBy:$("fMadeBy").value.trim()}}
-function saveChallan(){var c=collect();
+ var old=editId?load().find(function(x){return x.id===editId}):null,now=Date.now();
+ return{id:editId||uid("c"),type:type,no:cleanStr($("fNo").value,20),date:validDate($("fDate").value),
+ party:cleanStr($("fParty").value,120),site:cleanStr($("fSite").value,200),address:cleanStr($("fAddress").value,500),
+ hastak:cleanStr($("fHastak").value,120),gstin:cleanStr($("fGstin").value,30),vigat:cleanStr($("fVigat").value,300),
+ items:items,total:calcTotal(),vehicle:cleanStr($("fVehicle").value,20),driver:cleanStr($("fDriver").value,120),
+ driverNo:cleanStr($("fDriverNo").value,20),madeBy:cleanStr($("fMadeBy").value,120),
+ createdAt:old&&+old.createdAt?+old.createdAt:now,updatedAt:now}}
+function formDirty(){
+ if(!editId)return !!($("fParty").value.trim()||calcTotal()>0);
+ var saved=load().find(function(x){return x.id===editId});if(!saved)return true;
+ var a=collect(),b=cleanChallan(saved);a.updatedAt=b.updatedAt=0;a.createdAt=b.createdAt=0;
+ return canon(a)!==canon(b)}
+function confirmDiscard(){
+ return !formDirty()||confirm("Atayr nu challan save nathi thayu. Badhu bhusai jashe. Continue?")}
+function confirmNewChallan(){if(confirmDiscard())newChallan()}
+function saveChallan(){if(!unlocked)return false;
+ for(var qi=0;qi<SIZES.length;qi++){var qv=$("q"+qi).value.trim();
+  if(qv&&!/^\d{1,5}$/.test(qv)){toast("Qty barabar nakho (0 thi 99999)");$("q"+qi).focus();return false}}
+ var c=collect();
  if(!c.party){toast("Party name lakho");$("fParty").focus();return false}
+ if(!c.no){toast("Challan number lakho");$("fNo").focus();return false}
+ if(!c.date){toast("Date nakho");$("fDate").focus();return false}
  if(c.total===0){toast("Plate qty nakho");return false}
  var a=load(),i=a.findIndex(function(x){return x.id===c.id});
+ var dup=a.find(function(x){return x.id!==c.id&&x.type===c.type&&
+  cleanStr(x.no,20).toLowerCase()===c.no.toLowerCase()});
+ if(dup&&!confirm(c.type+" #"+c.no+" challan pehlathi chhe ("+(dup.party||"")+"). Toy save karvu chhe?"))return false;
  if(i>=0)a[i]=c;else a.unshift(c);
  store(a);editId=c.id;
  try{if(c.madeBy)localStorage.setItem("ng-challan-madeby",c.madeBy);else localStorage.removeItem("ng-challan-madeby")}catch(e){}
  upsertParty({name:c.party,site:c.site,address:c.address,hastak:c.hastak,gstin:c.gstin});
- renderList();renderParties();toast("Challan saved ✓");return true}
+ renderList();if($("tabParty").style.display!=="none")renderParties();
+ toast("Challan saved ✓");return true}
 function newChallan(){editId=null;setType("Issue");
  ["fParty","fSite","fAddress","fHastak","fGstin","fVigat","fVehicle","fDriver","fDriverNo"].forEach(function(id){$(id).value=""});
- $("fMadeBy").value=localStorage.getItem("ng-challan-madeby")||"";autoNo=nextNo();$("fNo").value=autoNo;$("fDate").value=todayIST();buildSizes();calcTotal();window.scrollTo({top:0,behavior:"smooth"})}
-function openChallan(id){var c=load().find(function(x){return x.id===id});if(!c)return;
- editId=c.id;setType(c.type||"Issue");
+ try{$("fMadeBy").value=localStorage.getItem("ng-challan-madeby")||""}catch(e){$("fMadeBy").value=""}autoNo=nextNo();$("fNo").value=autoNo;$("fDate").value=todayIST();buildSizes();calcTotal();window.scrollTo({top:0,behavior:"smooth"})}
+function openChallan(id){if(id!==editId&&!confirmDiscard())return;
+ var found=load().find(function(x){return x.id===id});if(!found)return;
+ var c=cleanChallan(found);editId=c.id;setType(c.type||"Issue");
  $("fNo").value=c.no||"";$("fDate").value=c.date||todayIST();$("fParty").value=c.party||"";
  $("fSite").value=c.site||"";$("fAddress").value=c.address||"";$("fHastak").value=c.hastak||"";
  $("fGstin").value=c.gstin||"";$("fVigat").value=c.vigat||"";$("fVehicle").value=c.vehicle||"";
- $("fDriver").value=c.driver||"";$("fDriverNo").value=c.driverNo||"";$("fMadeBy").value=c.madeBy||localStorage.getItem("ng-challan-madeby")||"";
+ $("fDriver").value=c.driver||"";$("fDriverNo").value=c.driverNo||"";try{$("fMadeBy").value=c.madeBy||localStorage.getItem("ng-challan-madeby")||""}catch(e){$("fMadeBy").value=c.madeBy||""}
  buildSizes();SIZES.forEach(function(s,i){$("q"+i).value=(c.items&&c.items[s])||""});calcTotal();
  window.scrollTo({top:0,behavior:"smooth"})}
-function deleteChallan(id){if(!confirm("Aa challan delete karvu chhe?"))return;
+function deleteChallan(id){var c=load().find(function(x){return x.id===id});
+ if(!confirm((c?c.type+" #"+c.no+" · "+c.party:"Aa challan")+" delete karvu chhe?"))return;
  store(load().filter(function(x){return x.id!==id}));if(editId===id)newChallan();renderList();toast("Deleted")}
-function fmtDate(d){if(!d)return"";var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
-function renderList(){var q=($("search").value||"").trim().replace(/\s+/g," ").toLowerCase();
- var a=load().filter(function(c){return!q||searchText(c,"c",[c.party,c.no,c.site]).indexOf(q)>=0});
+function fmtDate(d){d=validDate(cleanStr(d,10));if(!d)return"";var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
+function renderList(){if(!unlocked&&!unlocking)return;
+ var q=($("search").value||"").trim().replace(/\s+/g," ").toLowerCase();
+ var a=load().filter(function(c){return!q||searchText(c,"c",[c.party,c.no,c.site,c.madeBy]).indexOf(q)>=0});
+ a=a.slice().sort(function(x,y){return(+y.createdAt||0)-(+x.createdAt||0)});
  $("list").innerHTML=a.length?a.slice(0,50).map(function(c){
   return '<div class="item"><div class="t">'+esc(c.type)+" #"+esc(c.no)+" · "+esc(c.party)+'</div>'+
   '<div class="m">'+esc(fmtDate(c.date))+(c.site?" · "+esc(c.site):"")+" · Total "+totalOf(c)+" plates"+(c.madeBy?" · Banavnar: "+esc(c.madeBy):"")+"</div>"+
-  '<div class="rowbtns"><button onclick="openChallan(\''+jsq(c.id)+'\')">Open</button>'+
-  '<button onclick="printSaved(\''+jsq(c.id)+'\')">Print/PDF</button>'+
-  '<button onclick="shareSaved(\''+jsq(c.id)+'\')">WhatsApp</button>'+
-  '<button class="del" onclick="deleteChallan(\''+jsq(c.id)+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
+  '<div class="rowbtns"><button data-act="open" data-id="'+esc(c.id)+'">Open</button>'+
+  '<button data-act="print" data-id="'+esc(c.id)+'">Print/PDF</button>'+
+  '<button data-act="share" data-id="'+esc(c.id)+'">WhatsApp</button>'+
+  '<button class="del" data-act="del" data-id="'+esc(c.id)+'">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi challan save nathi.</div>'}
 function printHTML(c){
  var rows=SIZES.map(function(s){var q=num(c.items&&c.items[s]);
   return "<tr><td>"+esc(s==="Patra"?"પતરા":s)+'</td><td style="text-align:center">'+(q||"–")+"</td></tr>"}).join("");
- return '<div class="paper"><div class="phead"><img src="'+NG_LOGO+'"><div>'+
+ return '<div class="paper"><div class="phead"><img src="'+esc(NG_LOGO)+'"><div>'+
  '<h1>N. G. PLATE DEPO</h1><p><b>All Types Of Plates, Span Available On Rent</b></p>'+
  '<p>135, Gandhinagar Faliyu, Punagam, Surat, Gujarat-395010</p></div></div>'+
  '<div class="pgrid"><div><b>નામ:</b> '+esc(c.party)+'</div><div><b>ચલણ નંબર:</b> '+esc(c.type)+" #"+esc(c.no)+'</div>'+
@@ -531,33 +625,38 @@ function printHTML(c){
  '<div><b>ડ્રાઈવર નામ:</b> '+esc(c.driver)+'</div><div><b>ડ્રાઈવર નંબર:</b> '+esc(c.driverNo)+"</div></div>"+
  '<div class="notes">નોંધ: પ્લેટો ભાડેથી આપવામાં આવી છે. પરત કરતી વખતે ચલણ સાથે લાવવું. તૂટેલી/ખોવાયેલી પ્લેટની જવાબદારી લેનારની રહેશે.</div>'+
  '<div class="sign"><div>લેનારની સહી</div><div>બનાવનાર: '+esc(c.madeBy||"")+'<br>N. G. PLATE DEPO</div></div></div>'}
-function doPrint(c){$("printArea").innerHTML=printHTML(c);setTimeout(function(){window.print()},60)}
+function doPrint(c){if(!unlocked)return;$("printArea").innerHTML=printHTML(c);
+ setTimeout(function(){if(unlocked)window.print()},60)}
+window.addEventListener("afterprint",function(){$("printArea").innerHTML=""});
 function printCurrent(){if(!saveChallan())return;doPrint(collect())}
-function printSaved(id){var c=load().find(function(x){return x.id===id});if(c)doPrint(c)}
+function printSaved(id){var c=load().find(function(x){return x.id===id});if(c)doPrint(cleanChallan(c))}
 function shareText(c){var lines=SIZES.filter(function(s){return c.items&&num(c.items[s])>0})
  .map(function(s){return s+" x "+num(c.items[s])});
  return "N. G. PLATE DEPO\n"+c.type+" Challan #"+c.no+" · "+fmtDate(c.date)+"\nParty: "+c.party+
  (c.site?"\nSite: "+c.site:"")+"\n"+lines.join("\n")+"\nTotal: "+totalOf(c)+" plates"+
  (c.vehicle?"\nVehicle: "+c.vehicle:"")+(c.madeBy?"\nBanavnar: "+c.madeBy:"")}
-function shareWhatsApp(){var c=collect();if(!c.party){toast("Party name lakho");$("fParty").focus();return}
- if(c.total===0){toast("Plate qty nakho");return}
- window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank")}
+function openWhatsApp(c){
+ var w=window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank","noopener");
+ if(!w)toast("WhatsApp khulyu nahi. Browser ma popup allow karo.")}
+function shareWhatsApp(){if(!saveChallan())return;openWhatsApp(collect())}
 function shareSaved(id){var c=load().find(function(x){return x.id===id});
- if(c)window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank")}
+ if(c)openWhatsApp(cleanChallan(c))}
 
 /* ---------- party section ---------- */
 function loadParties(){return loadCached(PKEY)}
 function storeParties(a){storeCached(PKEY,a);queueSync()}
 function normName(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
-function seedParties(){if(localStorage.getItem(PKEY+"-seeded"))return;localStorage.setItem(PKEY+"-seeded","1");
+function seedParties(){try{if(localStorage.getItem(PKEY+"-seeded"))return;localStorage.setItem(PKEY+"-seeded","1")}catch(e){return}
  var seen=Object.create(null);load().forEach(function(c){if(c.party&&!seen[normName(c.party)]){seen[normName(c.party)]=1;
   upsertParty({name:c.party,site:c.site||"",address:c.address||"",hastak:c.hastak||"",gstin:c.gstin||""})}})}
-function upsertParty(d){if(!d||!String(d.name||"").trim())return null;
+function upsertParty(d){if(!d||!cleanStr(d.name,120))return null;
  var a=loadParties(),i=a.findIndex(function(x){return normName(x.name)===normName(d.name)});
- if(i>=0){["site","address","hastak","gstin"].forEach(function(k){if(String(d[k]||"").trim())a[i][k]=String(d[k]).trim()});
-  storeParties(a);return a[i]}
- var p={id:uid("p"),name:String(d.name).trim(),site:String(d.site||"").trim(),
-  address:String(d.address||"").trim(),hastak:String(d.hastak||"").trim(),gstin:String(d.gstin||"").trim()};
+ if(i>=0){var changed=false;
+  ["site","address","hastak","gstin"].forEach(function(k){var v=cleanStr(d[k],k==="address"?500:k==="site"?200:k==="gstin"?30:120);
+   if(v&&a[i][k]!==v){a[i][k]=v;changed=true}});
+  if(changed)storeParties(a);return a[i]}
+ var p={id:uid("p"),name:cleanStr(d.name,120),site:cleanStr(d.site,200),
+  address:cleanStr(d.address,500),hastak:cleanStr(d.hastak,120),gstin:cleanStr(d.gstin,30)};
  a.unshift(p);storeParties(a);return p}
 function showTab(t){$("tabChallan").style.display=t==="challan"?"block":"none";
  $("tabParty").style.display=t==="party"?"block":"none";
@@ -566,16 +665,16 @@ function showTab(t){$("tabChallan").style.display=t==="challan"?"block":"none";
  if(t==="party")renderParties();window.scrollTo({top:0,behavior:"smooth"})}
 function clearPartyForm(){editPartyId=null;$("partyFormTitle").textContent="Navi Party · New Party";
  ["pName","pSite","pAddress","pHastak","pGstin"].forEach(function(id){$(id).value=""})}
-function savePartyForm(){var name=$("pName").value.trim();
+function savePartyForm(){if(!unlocked)return;var name=cleanStr($("pName").value,120);
  if(!name){toast("Party name lakho");$("pName").focus();return}
  var a=loadParties(),dup=a.find(function(x){return normName(x.name)===normName(name)&&x.id!==editPartyId});
  if(dup){toast("Aa party pehlathi chhe");return}
- var d={name:name,site:$("pSite").value.trim(),address:$("pAddress").value.trim(),hastak:$("pHastak").value.trim(),gstin:$("pGstin").value.trim()};
+ var d={name:name,site:cleanStr($("pSite").value,200),address:cleanStr($("pAddress").value,500),hastak:cleanStr($("pHastak").value,120),gstin:cleanStr($("pGstin").value,30)};
  if(editPartyId){var i=a.findIndex(function(x){return x.id===editPartyId});
   if(i>=0){d.id=editPartyId;a[i]=d;storeParties(a)}else upsertParty(d)}
  else upsertParty(d);
  clearPartyForm();renderParties();toast("Party saved ✓")}
-function editParty(id){var p=loadParties().find(function(x){return x.id===id});if(!p)return;
+function editParty(id){var f=loadParties().find(function(x){return x.id===id});if(!f)return;var p=cleanParty(f);
  editPartyId=id;$("partyFormTitle").textContent="Party Edit · "+p.name;
  $("pName").value=p.name||"";$("pSite").value=p.site||"";$("pAddress").value=p.address||"";
  $("pHastak").value=p.hastak||"";$("pGstin").value=p.gstin||"";
@@ -586,72 +685,74 @@ function deleteParty(id){var p=loadParties().find(function(x){return x.id===id})
  if(editPartyId===id)clearPartyForm();renderParties();toast("Party deleted")}
 function fillParty(p){$("fParty").value=p.name||"";$("fSite").value=p.site||"";
  $("fAddress").value=p.address||"";$("fHastak").value=p.hastak||"";$("fGstin").value=p.gstin||""}
-function useParty(id){var p=loadParties().find(function(x){return x.id===id});if(!p)return;
+function useParty(id){var f=loadParties().find(function(x){return x.id===id});if(!f)return;var p=cleanParty(f);
+ if(!confirmDiscard())return;
  showTab("challan");newChallan();fillParty(p);toast(p.name+" select thai")}
-function renderParties(){var el=$("pList");if(!el)return;
+function renderParties(){if(!unlocked&&!unlocking)return;var el=$("pList");if(!el)return;
  var q=($("pSearch").value||"").trim().replace(/\s+/g," ").toLowerCase();
  var a=loadParties().filter(function(p){return!q||searchText(p,"p",[p.name,p.site,p.gstin,p.hastak]).indexOf(q)>=0});
+ a=a.slice().sort(function(x,y){return String(x.name||"").localeCompare(String(y.name||""))});
  el.innerHTML=a.length?a.slice(0,50).map(function(p){
   var sub=[p.site,p.hastak,p.gstin].filter(Boolean).join(" · ");
   return '<div class="item"><div class="t">'+esc(p.name)+'</div>'+(sub?'<div class="m">'+esc(sub)+'</div>':"")+
   (p.address?'<div class="m">'+esc(p.address)+'</div>':"")+
-  '<div class="rowbtns3"><button class="use" onclick="useParty(\''+jsq(p.id)+'\')">Challan Banavo</button>'+
-  '<button onclick="editParty(\''+jsq(p.id)+'\')">Edit</button>'+
-  '<button class="del" onclick="deleteParty(\''+jsq(p.id)+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
+  '<div class="rowbtns3"><button class="use" data-act="use-party" data-id="'+esc(p.id)+'">Challan Banavo</button>'+
+  '<button data-act="edit-party" data-id="'+esc(p.id)+'">Edit</button>'+
+  '<button class="del" data-act="del-party" data-id="'+esc(p.id)+'">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi party save nathi. Upar navi party add karo.</div>'}
 /* party select-or-type in challan form */
-function partyDrop(all){var box=$("partyDrop"),q=all?"":normName($("fParty").value);
+function partyDrop(all){if(!unlocked)return;var box=$("partyDrop"),q=all?"":normName($("fParty").value);
  var a=loadParties().filter(function(p){return!q||searchText(p,"pd",[p.name,p.site]).indexOf(q)>=0});
  box.innerHTML=a.length?a.slice(0,50).map(function(p){
   var sub=[p.site,p.gstin].filter(Boolean).join(" · ");
-  return '<div class="opt" onclick="selectParty(\''+jsq(p.id)+'\')"><div class="n">'+esc(p.name)+'</div>'+
+  return '<div class="opt" data-act="select-party" data-id="'+esc(p.id)+'"><div class="n">'+esc(p.name)+'</div>'+
   (sub?'<div class="d">'+esc(sub)+'</div>':"")+'</div>'}).join("")+(a.length>50?'<div class="hint">Haji '+(a.length-50)+' more — naam lakho</div>':"")
   :'<div class="hint">Navi party chhe — naam lakho, challan save karta party pan save thai jashe.</div>';
  box.style.display="block"}
 function togglePartyDrop(e){e.stopPropagation();var box=$("partyDrop");
  if(box.style.display==="block")box.style.display="none";else partyDrop(true)}
-function selectParty(id){var p=loadParties().find(function(x){return x.id===id});if(!p)return;
+function selectParty(id){var f=loadParties().find(function(x){return x.id===id});if(!f)return;var p=cleanParty(f);
  clearTimeout(_debTimers.pdrop);
  fillParty(p);$("partyDrop").style.display="none";toast(p.name+" select thai")}
-document.addEventListener("click",function(e){var box=$("partyDrop");
- if(box&&box.style.display==="block"&&!e.target.closest(".pwrap"))box.style.display="none"});
+document.addEventListener("click",function(e){
+ var box=$("partyDrop");
+ if(box&&box.style.display==="block"&&!(e.target.closest&&e.target.closest(".pwrap")))box.style.display="none";
+ if(!unlocked)return;
+ var t=e.target.closest?e.target.closest("[data-act]"):null;if(!t)return;
+ var id=t.getAttribute("data-id");
+ if(t.dataset.act==="open")openChallan(id);
+ else if(t.dataset.act==="print")printSaved(id);
+ else if(t.dataset.act==="share")shareSaved(id);
+ else if(t.dataset.act==="del")deleteChallan(id);
+ else if(t.dataset.act==="use-party")useParty(id);
+ else if(t.dataset.act==="edit-party")editParty(id);
+ else if(t.dataset.act==="del-party")deleteParty(id);
+ else if(t.dataset.act==="select-party")selectParty(id)});
 
-function downloadBackup(){var data={app:"ng-challan",version:1,exportedAt:new Date().toISOString(),challans:load(),parties:loadParties()};
+function downloadBackup(){if(!unlocked)return;var clean=getLocalData(),data={app:"ng-challan",version:1,exportedAt:new Date().toISOString(),challans:clean.challans,parties:clean.parties};
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
  a.download="ng-challan-backup-"+todayIST()+".json";document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);toast("Backup download thayu ✓")}
 /* A restored file is synced to every member, so drop malformed rows,
    give missing/duplicate ids fresh ones, and recompute totals. */
 function sanitizeBackup(d){
- function str(v){return v==null?"":String(v)}
- var seenC=Object.create(null),challans=[];
- (Array.isArray(d.challans)?d.challans:[]).forEach(function(c){
-  if(!c||typeof c!=="object"||Array.isArray(c))return;
-  var items={},total=0;
-  SIZES.forEach(function(sz){items[sz]=num(c.items&&c.items[sz]);total+=items[sz]});
-  var id=str(c.id);if(!id||seenC[id])id=uid("c");seenC[id]=1;
-  challans.push({id:id,type:c.type==="Return"?"Return":"Issue",no:str(c.no),date:str(c.date),
-   party:str(c.party),site:str(c.site),address:str(c.address),hastak:str(c.hastak),
-   gstin:str(c.gstin),vigat:str(c.vigat),items:items,total:total,vehicle:str(c.vehicle),
-   driver:str(c.driver),driverNo:str(c.driverNo),madeBy:str(c.madeBy)})});
- var seenP=Object.create(null),seenName=Object.create(null),parties=[];
- (Array.isArray(d.parties)?d.parties:[]).forEach(function(pt){
-  if(!pt||typeof pt!=="object"||Array.isArray(pt)||!str(pt.name).trim())return;
-  var nk=normName(pt.name);if(seenName[nk])return;seenName[nk]=1;
-  var id=str(pt.id);if(!id||seenP[id])id=uid("p");seenP[id]=1;
-  parties.push({id:id,name:str(pt.name).trim(),site:str(pt.site),address:str(pt.address),
-   hastak:str(pt.hastak),gstin:str(pt.gstin)})});
- return{challans:challans,parties:parties}}
-function restoreBackup(input){var f=input.files&&input.files[0];if(!f)return;
+ var clean=normalizeData(d),seenName=Object.create(null);
+ clean.parties=clean.parties.filter(function(pt){var k=normName(pt.name);
+  if(seenName[k])return false;seenName[k]=1;return true});
+ return clean}
+function restoreBackup(input){if(!unlocked){input.value="";return}
+ var f=input.files&&input.files[0];if(!f)return;
+ if(f.size>5*1024*1024){alert("Backup file bau moti chhe (5 MB thi vadhare).");input.value="";return}
  var r=new FileReader();
  r.onerror=function(){alert("File read nahi thai. Fari try karo.");input.value=""};
  r.onload=function(){try{var d=JSON.parse(r.result);
    if(!d||d.app!=="ng-challan"||!Array.isArray(d.challans)||!Array.isArray(d.parties))throw 0;
-   if(!confirm("Restore karvathi atyar no data badlai jashe. Continue?")){input.value="";return}
    var clean=sanitizeBackup(d);
+   if(!confirm("Backup ma "+clean.challans.length+" challan ane "+clean.parties.length+
+    " party chhe. Restore karvathi atyar no badho data (badha members mate) badlai jashe. Continue?")){input.value="";return}
    /* Restore replaces the online data too: records other members added
       after this backup must not silently survive the restore. */
-   sync.forceReplace=true;
+   setForce(true);
    store(clean.challans);storeParties(clean.parties);
    try{localStorage.setItem(PKEY+"-seeded","1")}catch(e){}
    clearPartyForm();newChallan();renderList();renderParties();toast("Backup restore thayu ✓");

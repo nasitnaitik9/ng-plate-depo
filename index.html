@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://szreaxwwbslcftntdont.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>NG Software · Plate Depo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://szreaxwwbslcftntdont.supabase.co" crossorigin><link rel="dns-prefetch" href="https://szreaxwwbslcftntdont.supabase.co">
@@ -905,19 +907,19 @@
 
       <div class="grid2">
         <div class="f"><span class="gu">નામ</span> · Name *
-          <span class="party-combo"><input id="cName" placeholder="Party name lakho ke pasand karo" autocomplete="off" autocapitalize="words"><button type="button" class="party-arrow" aria-label="Saved party pasand karo" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg></button><span class="party-list" role="listbox" hidden></span></span>
+          <span class="party-combo"><input id="cName" placeholder="Party name lakho ke pasand karo" autocomplete="off" autocapitalize="words" maxlength="120"><button type="button" class="party-arrow" aria-label="Saved party pasand karo" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg></button><span class="party-list" role="listbox" hidden></span></span>
         </div>
         <label class="f"><span class="gu">સાઈટ</span> · Site
-          <input id="cSite" placeholder="Site name" autocomplete="off">
+          <input id="cSite" placeholder="Site name" autocomplete="off" maxlength="200">
         </label>
         <label class="f"><span class="gu">એડ્રેસ</span> · Address
-          <input id="cAddress" placeholder="Address" autocomplete="off">
+          <input id="cAddress" placeholder="Address" autocomplete="off" maxlength="300">
         </label>
         <label class="f"><span class="gu">હસ્તક</span> · Hastak
-          <input id="cHastak" placeholder="Through / Hastak" autocomplete="off">
+          <input id="cHastak" placeholder="Through / Hastak" autocomplete="off" maxlength="120">
         </label>
         <label class="f">GSTIN No.
-          <input id="cGstin" placeholder="GSTIN / Mobile" autocomplete="off">
+          <input id="cGstin" placeholder="GSTIN / Mobile" autocomplete="off" maxlength="20">
         </label>
         <label class="f">Stock Source · <span class="gu">સ્ટોક</span>
           <select id="cSource">
@@ -927,10 +929,10 @@
         </label>
         <div class="grid2" style="gap:0 12px">
           <label class="f"><span class="gu">ચલણ નંબર</span> · <span id="cNoLabel">Iss</span> Challan No.
-            <input id="cNo" inputmode="numeric" placeholder="No.">
+            <input id="cNo" inputmode="numeric" placeholder="No." maxlength="9" autocomplete="off">
           </label>
           <label class="f"><span class="gu">તારીખ</span> · Date
-            <input id="cDate" type="date">
+            <input id="cDate" type="date" min="1990-01-01" max="2100-12-31">
           </label>
         </div>
       </div>
@@ -941,17 +943,17 @@
       <h2 style="font-size:17px"><span class="gu" style="color:var(--red)">ટ્રાન્સપોર્ટ વિગત</span> · Transport</h2>
       <div class="grid3" style="margin-top:10px">
         <label class="f"><span class="gu">ગાડી નંબર</span> · Vehicle No.
-          <input id="cVehicle" placeholder="GJ05 XX 0000" autocomplete="off" style="text-transform:uppercase">
+          <input id="cVehicle" placeholder="GJ05 XX 0000" autocomplete="off" maxlength="20" style="text-transform:uppercase">
         </label>
         <label class="f"><span class="gu">ડ્રાઈવર નામ</span> · Driver Name
-          <input id="cDriver" placeholder="Driver name" autocomplete="off">
+          <input id="cDriver" placeholder="Driver name" autocomplete="off" maxlength="120">
         </label>
         <label class="f"><span class="gu">ડ્રાઈવર નંબર</span> · Driver No.
-          <input id="cDriverNo" inputmode="tel" placeholder="Mobile number" autocomplete="off">
+          <input id="cDriverNo" inputmode="tel" placeholder="Mobile number" autocomplete="off" maxlength="20">
         </label>
       </div>
       <label class="f">Note <span class="gu">નોંધ</span>
-        <input id="cNote" placeholder="Any note (optional)" autocomplete="off">
+        <input id="cNote" placeholder="Any note (optional)" autocomplete="off" maxlength="300">
       </label>
 
       <div class="btn-row">
@@ -995,12 +997,12 @@
       <h2 id="partyFormTitle">Add Party <span class="gu">નવી પાર્ટી</span></h2>
       <p class="sub">Party and site details, same as challan book.</p>
       <div class="grid2">
-        <label class="f"><span class="gu">નામ</span> · Name *<input id="pName" placeholder="Party name" autocomplete="off"></label>
-        <label class="f"><span class="gu">સાઈટ</span> · Site<input id="pSite" placeholder="Site name" autocomplete="off"></label>
-        <label class="f"><span class="gu">એડ્રેસ</span> · Address<input id="pAddress" placeholder="Address" autocomplete="off"></label>
-        <label class="f"><span class="gu">હસ્તક</span> · Hastak<input id="pHastak" placeholder="Through / Hastak" autocomplete="off"></label>
-        <label class="f">GSTIN No.<input id="pGstin" placeholder="GSTIN" autocomplete="off"></label>
-        <label class="f">Mobile<input id="pPhone" inputmode="tel" placeholder="Mobile number" autocomplete="off"></label>
+        <label class="f"><span class="gu">નામ</span> · Name *<input id="pName" placeholder="Party name" autocomplete="off" maxlength="120"></label>
+        <label class="f"><span class="gu">સાઈટ</span> · Site<input id="pSite" placeholder="Site name" autocomplete="off" maxlength="200"></label>
+        <label class="f"><span class="gu">એડ્રેસ</span> · Address<input id="pAddress" placeholder="Address" autocomplete="off" maxlength="300"></label>
+        <label class="f"><span class="gu">હસ્તક</span> · Hastak<input id="pHastak" placeholder="Through / Hastak" autocomplete="off" maxlength="120"></label>
+        <label class="f">GSTIN No.<input id="pGstin" placeholder="GSTIN" autocomplete="off" maxlength="20"></label>
+        <label class="f">Mobile<input id="pPhone" inputmode="tel" placeholder="Mobile number" autocomplete="off" maxlength="20"></label>
       </div>
       <div class="btn-row">
         <button class="btn" id="savePartyBtn" onclick="saveParty()">Save Party</button>
@@ -1030,12 +1032,12 @@
       <h2 id="billFormTitle">New Rent Bill <span class="gu">નવું બિલ</span></h2>
       <p class="sub">Simple bill: Qty/Bal and @ rate nakho, UNIT RATE · PER DAY · AMOUNT automatic count thase. Rate fixed nathi.</p>
       <div class="grid2">
-        <div class="f">Party Name *<span class="party-combo"><input id="bName" placeholder="Party name lakho ke pasand karo" autocomplete="off" autocapitalize="words"><button type="button" class="party-arrow" aria-label="Saved party pasand karo" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg></button><span class="party-list" role="listbox" hidden></span></span></div>
-        <label class="f">Amount ₹ * <span class="gu">ભાડાની રકમ</span><input id="bAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
-        <label class="f">Bill No.<input id="bNo" placeholder="Bill number" autocomplete="off"></label>
-        <label class="f">Bill Date<input id="bDate" type="date"></label>
-        <label class="f">From <span class="gu">થી</span><input id="bFrom" type="date" onchange="calcBillTable(true)"></label>
-        <label class="f">To <span class="gu">સુધી</span><input id="bTo" type="date" onchange="calcBillTable(true)"></label>
+        <div class="f">Party Name *<span class="party-combo"><input id="bName" placeholder="Party name lakho ke pasand karo" autocomplete="off" autocapitalize="words" maxlength="120"><button type="button" class="party-arrow" aria-label="Saved party pasand karo" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg></button><span class="party-list" role="listbox" hidden></span></span></div>
+        <label class="f">Amount ₹ * <span class="gu">ભાડાની રકમ</span><input id="bAmount" type="number" min="0" max="1000000000" step="any" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+        <label class="f">Bill No.<input id="bNo" placeholder="Bill number" autocomplete="off" maxlength="20"></label>
+        <label class="f">Bill Date<input id="bDate" type="date" min="1990-01-01" max="2100-12-31"></label>
+        <label class="f">From <span class="gu">થી</span><input id="bFrom" type="date" min="1990-01-01" max="2100-12-31" onchange="calcBillTable(true)"></label>
+        <label class="f">To <span class="gu">સુધી</span><input id="bTo" type="date" min="1990-01-01" max="2100-12-31" onchange="calcBillTable(true)"></label>
       </div>
       <div class="btn-row" style="margin-bottom:4px">
         <button type="button" class="btn ghost small" onclick="loadPartyBalance()">Load Party Bal · <span class="gu">બાકી માલ લાવો</span></button>
@@ -1043,7 +1045,7 @@
       </div>
       <div class="rent-wrap"><table class="rent-table" id="billRentTable"></table></div>
       <div class="totals-line"><span>Rent Total · <span class="gu">ભાડાની રકમ</span></span><span id="billRentTotal">₹0</span></div>
-      <label class="f">Note<input id="bNote" placeholder="Month / note (optional)" autocomplete="off"></label>
+      <label class="f">Note<input id="bNote" placeholder="Month / note (optional)" autocomplete="off" maxlength="300"></label>
       <div class="btn-row">
         <button class="btn" id="saveBillBtn" onclick="saveBill()">Save Bill</button>
         <button class="btn ghost" id="cancelBillBtn" style="display:none;flex:0 1 170px" onclick="cancelBillEdit()">Cancel Edit</button>
@@ -1063,16 +1065,16 @@
       <h2 id="payFormTitle">New Payment <span class="gu">નવું પેમેન્ટ</span></h2>
       <p class="sub">Add money received from a party.</p>
       <div class="grid2">
-        <div class="f">Party Name *<span class="party-combo"><input id="payName" placeholder="Party name lakho ke pasand karo" autocomplete="off" autocapitalize="words"><button type="button" class="party-arrow" aria-label="Saved party pasand karo" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg></button><span class="party-list" role="listbox" hidden></span></span></div>
-        <label class="f">Amount ₹ *<input id="payAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
-        <label class="f">Date<input id="payDate" type="date"></label>
+        <div class="f">Party Name *<span class="party-combo"><input id="payName" placeholder="Party name lakho ke pasand karo" autocomplete="off" autocapitalize="words" maxlength="120"><button type="button" class="party-arrow" aria-label="Saved party pasand karo" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg></button><span class="party-list" role="listbox" hidden></span></span></div>
+        <label class="f">Amount ₹ *<input id="payAmount" type="number" min="0" max="1000000000" step="any" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+        <label class="f">Date<input id="payDate" type="date" min="1990-01-01" max="2100-12-31"></label>
         <label class="f">Mode
           <select id="payMode">
             <option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option><option>Other</option>
           </select>
         </label>
       </div>
-      <label class="f">Note<input id="payNote" placeholder="Note (optional)" autocomplete="off"></label>
+      <label class="f">Note<input id="payNote" placeholder="Note (optional)" autocomplete="off" maxlength="300"></label>
       <div class="btn-row">
         <button class="btn green" id="savePayBtn" onclick="savePayment()">Save Payment</button>
         <button class="btn ghost" id="cancelPayBtn" style="display:none;flex:0 1 170px" onclick="cancelPayEdit()">Cancel Edit</button>
@@ -1097,8 +1099,8 @@
         <label class="f">SELECT CUSTOMER · <span class="gu">પાર્ટી</span>
           <select id="regParty" onchange="renderRegister()"></select>
         </label>
-        <label class="f">FROM DATE<input id="regFrom" type="date" onchange="renderRegister()"></label>
-        <label class="f">TO DATE<input id="regTo" type="date" onchange="renderRegister()"></label>
+        <label class="f">FROM DATE<input id="regFrom" type="date" min="1990-01-01" max="2100-12-31" onchange="renderRegister()"></label>
+        <label class="f">TO DATE<input id="regTo" type="date" min="1990-01-01" max="2100-12-31" onchange="renderRegister()"></label>
         <label class="f">FILTER BY SERVICE
           <select id="regService" onchange="renderRegister()">
             <option value="plate">Plate</option>
@@ -1152,7 +1154,6 @@
   Data saves online in Supabase for all shared members. Download backup regularly.</p>
 </div>
 
-<datalist id="partyNames"></datalist>
 
 <!-- Challan paper view -->
 <div class="overlay" id="paperOverlay">
@@ -1174,7 +1175,7 @@
     <h3 id="modalTitle">Are you sure?</h3>
     <p id="modalText"></p>
     <div class="btn-row">
-      <button class="btn ghost" onclick="closeModal()">No, Cancel</button>
+      <button class="btn ghost" id="modalNo" onclick="closeModal()">No, Cancel</button>
       <button class="btn red" id="modalYes">Yes</button>
     </div>
   </div>
@@ -1194,16 +1195,38 @@
     </label>
     <div class="btn-row">
       <button class="btn ghost" onclick="closeGuard()">No, Cancel</button>
-      <button class="btn red" onclick="confirmDeleteAll()">Backup + Delete</button>
+      <button class="btn red" id="guardDeleteBtn" onclick="confirmDeleteAll()">Backup + Delete</button>
     </div>
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 var SIZES = ["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","6 x 3"];
 var SIZE_GU = {"Patra":"પતરા"};
+/* Input caps: a typed/imported/remote value can never be Infinity,
+   negative-huge or long enough to break layout, totals or the cloud save. */
+var MAX_QTY = 1000000, MAX_MONEY = 1000000000, MAX_RATE = 1000000,
+    MAX_DAYS = 3650, MAX_RECORDS = 20000, MAX_COUNTER = 999999999;
+function clampNum(v, max){ var n = parseFloat(v); return (!isFinite(n) || n < 0) ? 0 : Math.min(n, max); }
+function clampInt(v, max){ return Math.floor(clampNum(v, max)); }
+function cleanText(v, max){
+  /* Single-line text only: strip control/bidi-override chars and newlines
+     so a name can never fake extra lines in print/WhatsApp text. */
+  var t = String(v == null ? "" : v)
+    .replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, " ")
+    .replace(/\s+/g, " ").trim();
+  return Array.from(t).slice(0, max || 200).join("");
+}
+function validISODate(v){
+  v = String(v || "");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "";
+  var p = v.split("-"), y = +p[0], m = +p[1], d = +p[2];
+  if(y < 1990 || y > 2100) return "";
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return (dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m && dt.getUTCDate() === d) ? v : "";
+}
 
 function emptyData(){
   var stock = {};
@@ -1215,33 +1238,38 @@ var BACKUP_CAP = 60;
 function deepClone(obj){ return JSON.parse(JSON.stringify(obj == null ? null : obj)); }
 function snapshotState(source){
   /* Data ni DEEP copy, backups vagar — backup ni andar backup nahi,
-     ane live data badlo to backup na badlay. */
-  var src = deepClone(source || db) || {};
-  delete src.backups;
-  var snap = normalizeData(src);
+     ane live data badlo to backup na badlay. Backups pehla kadhi ne
+     clone karo, etle darek snapshot ma 60 backup clone na thay. */
+  var src = {};
+  if(source && typeof source === "object")
+    for(var k in source) if(k !== "backups") src[k] = source[k];
+  var snap = normalizeData(deepClone(src));
   snap.backups = [];
   return snap;
 }
 function cleanBackups(list){
   if(!Array.isArray(list)) return [];
-  var out = [];
-  list.forEach(function(b){
-    if(!b || typeof b !== "object" || Array.isArray(b)) return;
-    if(!b.state || typeof b.state !== "object" || Array.isArray(b.state)) return;
-    var stateCopy = deepClone(b.state) || {};
-    delete stateCopy.backups;
-    var state = normalizeData(stateCopy);
-    state.backups = [];
-    var bid = /^[A-Za-z0-9_-]+$/.test(String(b.id || "")) ? String(b.id) : uid();
-    if(out.some(function(x){ return x.id === bid; })) bid = uid();
-    out.push({
-      id: bid,
-      date: /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || "")) ? String(b.date) : "",
-      label: String(b.label || "Manual").slice(0, 40),
-      createdAt: num(b.createdAt) || 0,
-      size: JSON.stringify(state).length,
-      state: state
-    });
+  var out = [], seen = Object.create(null);
+  list.slice(0, 200).forEach(function(b){
+    try{
+      if(!b || typeof b !== "object" || Array.isArray(b)) return;
+      if(!b.state || typeof b.state !== "object" || Array.isArray(b.state)) return;
+      var stateSrc = {};
+      for(var k in b.state) if(k !== "backups") stateSrc[k] = b.state[k];
+      var state = normalizeData(deepClone(stateSrc));
+      state.backups = [];
+      var bid = /^[A-Za-z0-9_-]+$/.test(String(b.id || "")) ? String(b.id).slice(0, 64) : uid();
+      if(seen[bid]) bid = uid();
+      seen[bid] = 1;
+      out.push({
+        id: bid,
+        date: validISODate(b.date),
+        label: cleanText(b.label || "Manual", 40) || "Manual",
+        createdAt: clampNum(b.createdAt, 4102444800000),
+        size: JSON.stringify(state).length,
+        state: state
+      });
+    }catch(e){ /* Ek kharab backup akhi app/data na bagade. */ }
   });
   out.sort(function(a,b){ return b.createdAt - a.createdAt; });
   /* Cap: chhella 60, ane total ~4MB thi vadhu nahi (save slow na thay).
@@ -1255,101 +1283,99 @@ function cleanBackups(list){
   return kept;
 }
 function normalizeData(d){
-  try{
-    var base = emptyData();
-    if(d && typeof d === "object"){
-      if(d.stock) SIZES.forEach(function(s){ base.stock[s] = Math.max(0, Math.floor(num(d.stock[s]))); });
-      if(d.stockItems) SIZES.forEach(function(s){ if(!base.stock[s] && d.stockItems[s]!=null) base.stock[s] = Math.max(0, Math.floor(num(d.stockItems[s]))); });
-      function cleanList(list){
-        if(!Array.isArray(list)) return [];
-        var seenIds = {};
-        return list.filter(function(x){ return x && typeof x === "object" && !Array.isArray(x); })
-          .map(function(x){
-            if(!/^[A-Za-z0-9_-]+$/.test(String(x.id || "")) || seenIds[x.id]) x.id = uid();
-            seenIds[x.id] = 1;
-            return x;
-          });
-      }
-      function cleanDate(v){
-        v = String(v || "");
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "";
-        var dt = new Date(v + "T00:00:00");
-        if(isNaN(dt.getTime())) return "";
-        var p2 = v.split("-");
-        return (dt.getFullYear() === int(p2[0]) && dt.getMonth()+1 === int(p2[1]) && dt.getDate() === int(p2[2])) ? v : "";
-      }
-      base.parties = cleanList(d.parties);
-      base.challans = cleanList(d.challans);
-      base.bills = cleanList(d.bills);
-      base.payments = cleanList(d.payments);
-      base.challans.forEach(function(c){
-        if(!c.items || typeof c.items !== "object" || Array.isArray(c.items)) c.items = {};
-        var t = 0; SIZES.forEach(function(sz){ c.items[sz] = Math.max(0, Math.floor(num(c.items[sz]))); t += c.items[sz]; });
-        c.total = t;
-        if(c.type !== "return") c.type = "issue";
-        c.date = cleanDate(c.date);
-        c.name = String(c.name || "").trim();
-        ["site","address","hastak","gstin","vehicle","driver","driverNo","note"].forEach(function(k){
-          c[k] = c[k] == null ? "" : String(c[k]);
-        });
-        c.no = c.no == null ? "" : String(c.no);
-        c.source = c.source === "Supplier" ? "Supplier" : "Own";
-        c.createdAt = num(c.createdAt) || 0;
-        if(!c.rates || typeof c.rates !== "object" || Array.isArray(c.rates)) c.rates = {};
-        if(!c.rateTypes || typeof c.rateTypes !== "object" || Array.isArray(c.rateTypes)) c.rateTypes = {};
-        SIZES.forEach(function(sz){
-          c.rates[sz] = (c.rates[sz] === "" || c.rates[sz] == null) ? "" : Math.max(0, num(c.rates[sz]));
-          if(c.rateTypes[sz] !== "Sqft") c.rateTypes[sz] = "Pc";
-        });
-        c.rentDays = c.rentDays == null ? 30 : Math.max(0, num(c.rentDays));
-        c.rentAmount = Math.max(0, num(c.rentAmount));
-      });
-      base.bills.forEach(function(b){
-        b.amount = Math.max(0, num(b.amount)); b.date = cleanDate(b.date);
-        b.from = cleanDate(b.from); b.to = cleanDate(b.to);
-        b.name = String(b.name || "").trim();
-        b.no = b.no == null ? "" : String(b.no);
-        b.note = b.note == null ? "" : String(b.note);
-        b.days = Math.max(0, num(b.days));
-        b.createdAt = num(b.createdAt) || 0;
-        if(b.items && typeof b.items === "object" && !Array.isArray(b.items)) SIZES.forEach(function(sz){
-          var r = b.items[sz];
-          if(r && typeof r === "object"){
-            r.qty = Math.max(0, num(r.qty)); r.rate = Math.max(0, num(r.rate));
-            r.unit = Math.max(0, num(r.unit)); r.perDay = Math.max(0, num(r.perDay));
-            r.amount = Math.max(0, num(r.amount));
-            if(r.type !== "Sqft") r.type = "Pc";
-          }
-        });
-      });
-      base.payments.forEach(function(x){
-        x.amount = Math.max(0, num(x.amount)); x.date = cleanDate(x.date);
-        x.name = String(x.name || "").trim();
-        x.mode = x.mode == null ? "Cash" : String(x.mode);
-        x.note = x.note == null ? "" : String(x.note);
-        x.createdAt = num(x.createdAt) || 0;
-      });
-      base.parties.forEach(function(x){
-        x.name = String(x.name || "").trim();
-        ["site","address","hastak","gstin","phone"].forEach(function(k){
-          x[k] = x[k] == null ? "" : String(x[k]);
-        });
-      });
-      base.backups = cleanBackups(d.backups);
-      base.nextChallan = Math.max(1, Math.floor(num(d.nextChallan)) || 1);
-      base.nextIssue = Math.max(1, Math.floor(num(d.nextIssue)) || 1);
-      base.nextReturn = Math.max(1, Math.floor(num(d.nextReturn)) || 1);
-    }
-    base.challans.forEach(function(c){
-      var n = int(c.no);
-      if(n > 0){
-        if(c.type === "return"){ if(n >= base.nextReturn) base.nextReturn = n + 1; }
-        else if(n >= base.nextIssue) base.nextIssue = n + 1;
-      }
+  /* Remote/imported data is untrusted: rebuild every record with known
+     fields only, clamped numbers, cleaned text, whitelisted enums and
+     safe unique ids. Extra/huge fields never reach the DOM or cloud.
+     No blanket catch-to-empty: a failure must not wipe shared data. */
+  var base = emptyData();
+  if(!d || typeof d !== "object" || Array.isArray(d)) return base;
+  var stockSrc = (d.stock && typeof d.stock === "object" && !Array.isArray(d.stock)) ? d.stock : {};
+  SIZES.forEach(function(s){ base.stock[s] = clampInt(stockSrc[s], MAX_QTY); });
+  if(d.stockItems && typeof d.stockItems === "object" && !Array.isArray(d.stockItems))
+    SIZES.forEach(function(s){
+      if(!base.stock[s] && d.stockItems[s] != null) base.stock[s] = clampInt(d.stockItems[s], MAX_QTY);
     });
-    base.nextChallan = Math.max(base.nextIssue, base.nextReturn);
-    return base;
-  }catch(e){ return emptyData(); }
+  function cleanIds(list){
+    if(!Array.isArray(list)) return [];
+    var seen = Object.create(null);
+    return list.slice(0, MAX_RECORDS)
+      .filter(function(x){ return x && typeof x === "object" && !Array.isArray(x); })
+      .map(function(x){
+        var id = String(x.id || "");
+        if(!/^[A-Za-z0-9_-]{1,64}$/.test(id) || seen[id]) id = uid();
+        seen[id] = 1;
+        x.id = id;
+        return x;
+      });
+  }
+  base.parties = cleanIds(d.parties).map(function(x){
+    return { id:x.id, name:cleanText(x.name, 120), site:cleanText(x.site, 200),
+      address:cleanText(x.address, 300), hastak:cleanText(x.hastak, 120),
+      gstin:cleanText(x.gstin, 20), phone:cleanText(x.phone, 20) };
+  });
+  base.challans = cleanIds(d.challans).map(function(c){
+    var items = {}, rates = {}, rateTypes = {}, total = 0;
+    var srcItems = (c.items && typeof c.items === "object" && !Array.isArray(c.items)) ? c.items : {};
+    var srcRates = (c.rates && typeof c.rates === "object" && !Array.isArray(c.rates)) ? c.rates : {};
+    var srcTypes = (c.rateTypes && typeof c.rateTypes === "object" && !Array.isArray(c.rateTypes)) ? c.rateTypes : {};
+    SIZES.forEach(function(sz){
+      items[sz] = clampInt(srcItems[sz], MAX_QTY);
+      total += items[sz];
+      rates[sz] = (srcRates[sz] === "" || srcRates[sz] == null) ? "" : clampNum(srcRates[sz], MAX_RATE);
+      rateTypes[sz] = srcTypes[sz] === "Sqft" ? "Sqft" : "Pc";
+    });
+    var rentDays = c.rentDays == null ? 30 : clampInt(c.rentDays, MAX_DAYS);
+    var rentAmount = 0;
+    SIZES.forEach(function(sz){
+      rentAmount += rentCalc(sz, items[sz], rates[sz], rateTypes[sz], rentDays).amount;
+    });
+    return { id:c.id, type:c.type === "return" ? "return" : "issue",
+      no:cleanText(c.no, 20), date:validISODate(c.date), name:cleanText(c.name, 120),
+      site:cleanText(c.site, 200), address:cleanText(c.address, 300),
+      hastak:cleanText(c.hastak, 120), gstin:cleanText(c.gstin, 20),
+      items:items, total:total, vehicle:cleanText(c.vehicle, 20),
+      driver:cleanText(c.driver, 120), driverNo:cleanText(c.driverNo, 20),
+      note:cleanText(c.note, 300), source:c.source === "Supplier" ? "Supplier" : "Own",
+      createdAt:clampNum(c.createdAt, 4102444800000),
+      rates:rates, rateTypes:rateTypes, rentDays:rentDays,
+      rentAmount:Math.round(Math.min(rentAmount, 999999999999) * 100) / 100 };
+  });
+  base.bills = cleanIds(d.bills).map(function(b){
+    var days = clampInt(b.days, MAX_DAYS);
+    var items = {};
+    var srcItems = (b.items && typeof b.items === "object" && !Array.isArray(b.items)) ? b.items : {};
+    SIZES.forEach(function(sz){
+      var r = srcItems[sz];
+      if(!r || typeof r !== "object" || Array.isArray(r)) return;
+      var qty = clampNum(r.qty, MAX_QTY), rate = clampNum(r.rate, MAX_RATE);
+      var type = r.type === "Sqft" ? "Sqft" : "Pc";
+      var calc = rentCalc(sz, qty, rate, type, days);
+      items[sz] = { qty:qty, rate:rate, type:type, unit:calc.unit,
+        perDay:calc.perDay, amount:Math.round(calc.amount * 100) / 100 };
+    });
+    return { id:b.id, name:cleanText(b.name, 120), amount:clampNum(b.amount, MAX_MONEY),
+      no:cleanText(b.no, 20), date:validISODate(b.date), note:cleanText(b.note, 300),
+      from:validISODate(b.from), to:validISODate(b.to), days:days, items:items,
+      createdAt:clampNum(b.createdAt, 4102444800000) };
+  });
+  base.payments = cleanIds(d.payments).map(function(x){
+    var modes = ["Cash","UPI","Bank","Cheque","Other"];
+    return { id:x.id, name:cleanText(x.name, 120), amount:clampNum(x.amount, MAX_MONEY),
+      date:validISODate(x.date), mode:modes.indexOf(x.mode) !== -1 ? x.mode : "Cash",
+      note:cleanText(x.note, 300), createdAt:clampNum(x.createdAt, 4102444800000) };
+  });
+  base.backups = cleanBackups(d.backups);
+  base.nextIssue = Math.max(1, clampInt(d.nextIssue, MAX_COUNTER) || 1);
+  base.nextReturn = Math.max(1, clampInt(d.nextReturn, MAX_COUNTER) || 1);
+  base.challans.forEach(function(c){
+    var n = int(c.no);
+    if(n > 0 && n <= MAX_COUNTER){
+      if(c.type === "return"){ if(n >= base.nextReturn) base.nextReturn = Math.min(MAX_COUNTER, n + 1); }
+      else if(n >= base.nextIssue) base.nextIssue = Math.min(MAX_COUNTER, n + 1);
+    }
+  });
+  base.nextChallan = Math.max(base.nextIssue, base.nextReturn);
+  return base;
 }
 function challanPrefix(type){ return type === "return" ? "Rec" : "Iss"; }
 function challanLabel(c){
@@ -1358,40 +1384,52 @@ function challanLabel(c){
 }
 function nextNoFor(type){
   var stored = type === "return" ? int(db.nextReturn) : int(db.nextIssue);
-  var next = Math.max(1, stored || 1);
+  var next = Math.min(MAX_COUNTER, Math.max(1, stored || 1));
   db.challans.forEach(function(c){
     if((c.type === "return") === (type === "return")){
       var n = int(c.no);
-      if(n >= next) next = n + 1;
+      if(n >= next && n < MAX_COUNTER) next = n + 1;
     }
   });
   return next;
 }
 function bumpCounter(type, no){
   var n = int(no);
-  if(n > 0){
-    if(type === "return"){ if(n >= int(db.nextReturn)) db.nextReturn = n + 1; }
-    else if(n >= int(db.nextIssue)) db.nextIssue = n + 1;
+  if(n > 0 && n <= MAX_COUNTER){
+    if(type === "return"){ if(n >= int(db.nextReturn)) db.nextReturn = Math.min(MAX_COUNTER, n + 1); }
+    else if(n >= int(db.nextIssue)) db.nextIssue = Math.min(MAX_COUNTER, n + 1);
   }
   db.nextChallan = Math.max(int(db.nextIssue) || 1, int(db.nextReturn) || 1);
 }
 function persist(){
-  if(!syncState.accessToken){ toast("Not signed in. Unlock again to save online."); return false; }
-  if(!(typeof suppressDailyOnce !== "undefined" && suppressDailyOnce)) ensureDailyBackup(false);
+  /* Dirty pehla set karo: save na thay to pan Lock unsaved data
+     chupchap feki na de, pehla save/confirm karse. */
   syncState.dirty = true;
+  if(!syncState.accessToken || syncState.sessionExpired){
+    setSyncStatus("Session expired. Lock kari fari unlock karo — unsaved data haji aa phone par chhe.");
+    toast("Session expired. Lock kari fari unlock karo.");
+    return false;
+  }
+  if(!(typeof suppressDailyOnce !== "undefined" && suppressDailyOnce)) ensureDailyBackup(false);
   setSyncStatus("Saving online…");
   clearTimeout(syncState.saveTimer);
   syncState.saveTimer = setTimeout(function(){ saveOnline(false); }, 600);
   return true;
 }
-function num(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; }
-function int(v){ return Math.round(num(v)); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function int(v){ return Math.max(-1000000000, Math.min(1000000000, Math.round(num(v)))); }
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+/* Safe argument for an inline onclick="fn(decodeURIComponent('...'))":
+   esc() alone is NOT enough there (&#39; is decoded before JS runs). */
+function jsArg(v){
+  return encodeURIComponent(String(v == null ? "" : v))
+    .replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
+}
 function todayISO(){
   /* India (Asia/Kolkata) ni date — phone nu timezone game te hoy to pan. */
   try{
@@ -1408,9 +1446,13 @@ function todayISO(){
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 }
 function fmtDate(iso){
-  if(!iso) return "—";
-  var p = String(iso).split("-");
-  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+  /* Fakt sachi YYYY-MM-DD date j batavo — biju kai pan HTML ma na jay. */
+  var v = String(iso || "");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "—";
+  var p = v.split("-");
+  var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  if(dt.getUTCFullYear() !== +p[0] || dt.getUTCMonth() + 1 !== +p[1] || dt.getUTCDate() !== +p[2]) return "—";
+  return p[2] + "/" + p[1] + "/" + p[0];
 }
 function money(n){ return "₹" + num(n).toLocaleString("en-IN",{maximumFractionDigits:2}); }
 function sizeLabel(s){ return SIZE_GU[s] ? s + " · " + SIZE_GU[s] : s; }
@@ -1418,19 +1460,21 @@ function $(id){ return document.getElementById(id); }
 var SIZE_AREA = {"2 x 3":6,"21 x 3":5.25,"18 x 3":4.5,"15 x 3":3.75,"12 x 3":3,"9 x 3":2.25,"2 x 2":4,"Patra":1,"6 x 3":1.5};
 function fmtNum(n){ return num(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function unitRateFor(size, rate, type){
-  var r = num(rate);
+  var r = clampNum(rate, MAX_RATE);
   return type === "Sqft" ? Math.round(r * (SIZE_AREA[size] || 1) * 100) / 100 : r;
 }
 function rentCalc(size, qty, rate, type, days){
   var unit = unitRateFor(size, rate, type);
-  var perDay = num(qty) * unit;
-  return { unit:unit, perDay:perDay, amount:perDay * num(days) };
+  var perDay = Math.min(clampNum(qty, MAX_QTY) * unit, 999999999999);
+  return { unit:unit, perDay:perDay,
+    amount:Math.min(perDay * clampNum(days, 36500), 999999999999) };
 }
 function daysBetween(from, to){
+  from = validISODate(from); to = validISODate(to);
   if(!from || !to) return 0;
-  var a = new Date(from + "T00:00:00"), b = new Date(to + "T00:00:00");
+  var a = Date.parse(from + "T00:00:00Z"), b = Date.parse(to + "T00:00:00Z");
   var d = Math.round((b - a) / 86400000) + 1;
-  return d > 0 ? d : 0;
+  return d > 0 ? Math.min(d, 36500) : 0;
 }
 
 var toastTimer = null;
@@ -1444,14 +1488,18 @@ function toast(msg){
 /* ---------- Supabase shared sync ---------- */
 /* Publishable key is safe in browser code. Real protection is Supabase Auth + RLS:
    only the shared member account below can read/write app_state (see supabase-setup.sql).
-   The entered app password is used only to sign in; it is never stored or displayed. */
+   The password is checked ONLY by Supabase sign-in: no password and no
+   password verifier/hash is kept in this file, so there is nothing in the
+   page source to crack offline. It is never stored or displayed.
+   Tokens live in memory only (never localStorage/cookies). */
 var SUPABASE_URL = "https://szreaxwwbslcftntdont.supabase.co";
 var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_F80JuDemePKuoCFEVAI_eA_AdrOSdoJ";
 var SHARED_MEMBER_EMAIL = "ngplatedepo.member@gmail.com";
 var syncState = {
   accessToken:null, refreshToken:null, expiresAt:0,
   knownUpdatedAt:null, dirty:false, saving:false, saveQueued:false,
-  saveTimer:null, pollTimer:null, pendingRemote:null, unlocked:false, baseData:null, signingIn:false
+  saveTimer:null, pollTimer:null, pendingRemote:null, unlocked:false, baseData:null, signingIn:false,
+  polling:false, sessionExpired:false, sessionGen:0
 };
 function setSyncStatus(msg){
   var el = $("syncStatus");
@@ -1463,36 +1511,56 @@ function supabaseHeaders(extra){
     "Content-Type": "application/json"
   };
   if(syncState.accessToken) h["Authorization"] = "Bearer " + syncState.accessToken;
-  if(extra) for(var k in extra) h[k] = extra[k];
+  /* Fakt Prefer j baharthi aavi shake — Authorization/apikey override nahi. */
+  if(extra && extra.Prefer) h["Prefer"] = extra.Prefer;
   return h;
+}
+function fetchWithTimeout(url, options, timeoutMs){
+  options = options || {};
+  options.credentials = "omit";
+  options.referrerPolicy = "no-referrer";
+  options.cache = "no-store";
+  if(typeof AbortController === "undefined") return fetch(url, options);
+  var ctrl = new AbortController();
+  options.signal = ctrl.signal;
+  var timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 20000);
+  return fetch(url, options).then(function(res){
+    clearTimeout(timer); return res;
+  }, function(err){
+    clearTimeout(timer); throw err;
+  });
 }
 function authErrorMessage(status, body){
   var msg = "";
   try{
     var j = JSON.parse(body || "{}");
-    msg = j.error_description || j.msg || j.message || j.error || "";
+    msg = String(j.error_description || j.msg || j.message || j.error || "");
   }catch(e){}
-  if(status === 400 && /invalid login credentials/i.test(msg)){
-    return "Online sign-in failed. Shared member account is not created yet, or its password does not match the app password. Ask admin to create the Auth user in Supabase (see README-sync.txt). Data was NOT loaded from this phone.";
-  }
-  if(status === 400 && /email not confirmed/i.test(msg)){
-    return "Online sign-in failed: shared member email is not confirmed in Supabase Auth. Confirm it in the dashboard, then unlock again.";
-  }
-  return "Online sign-in failed (" + status + (msg ? ": " + msg : "") + "). Check internet and Supabase setup. Data was NOT loaded from this phone.";
+  /* Server no raw message user ne na batavo (setup detail leak na thay). */
+  if(status === 429) return "Bau badha prayas thaya. Thodi var pachhi fari try karo. · Too many tries, wait a little.";
+  if(status === 400 && /invalid login credentials/i.test(msg))
+    return "Wrong password. Try again. · ખોટો પાસવર્ડ, ફરી પ્રયાસ કરો.";
+  if(status === 400 && /email not confirmed/i.test(msg))
+    return "Online sign-in failed: shared member account is not confirmed yet. Admin ne kaho. Data was NOT loaded.";
+  return "Online sign-in failed. Check internet and try again. Data was NOT loaded from this phone.";
 }
 function signInOnline(password){
-  return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+  var gen = syncState.sessionGen;
+  return fetchWithTimeout(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
     method:"POST",
     headers:supabaseHeaders(),
     body:JSON.stringify({ email:SHARED_MEMBER_EMAIL, password:password })
-  }).then(function(res){
+  }, 20000).then(function(res){
     return res.text().then(function(text){
+      if(gen !== syncState.sessionGen) throw new Error("Locked.");
       if(!res.ok) throw new Error(authErrorMessage(res.status, text));
-      var j = JSON.parse(text);
-      if(!j.access_token) throw new Error("Online sign-in failed: no access token returned.");
+      var j = null;
+      try{ j = JSON.parse(text); }catch(e){}
+      if(!j || !j.access_token) throw new Error("Online sign-in failed. Check internet and try again.");
       syncState.accessToken = j.access_token;
       syncState.refreshToken = j.refresh_token || null;
-      syncState.expiresAt = Date.now() + ((j.expires_in || 3600) * 1000);
+      syncState.expiresAt = Date.now() + (Math.max(60, Math.min(86400, num(j.expires_in) || 3600)) * 1000);
+      syncState.sessionExpired = false;
       return j;
     });
   });
@@ -1500,22 +1568,40 @@ function signInOnline(password){
 var refreshPromise = null;
 function refreshOnlineToken(){
   if(refreshPromise) return refreshPromise;
-  if(!syncState.refreshToken) return Promise.reject(new Error("Session expired. Lock and unlock again."));
+  if(!syncState.refreshToken){
+    syncState.sessionExpired = true;
+    return Promise.reject(new Error("Session expired. Lock and unlock again."));
+  }
   refreshPromise = doRefreshOnlineToken().then(function(j){ refreshPromise = null; return j; },
     function(e){ refreshPromise = null; throw e; });
   return refreshPromise;
 }
 function doRefreshOnlineToken(){
-  return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+  var gen = syncState.sessionGen;
+  var usedToken = syncState.refreshToken;
+  return fetchWithTimeout(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
     method:"POST", headers:supabaseHeaders(),
-    body:JSON.stringify({ refresh_token:syncState.refreshToken })
-  }).then(function(res){
+    body:JSON.stringify({ refresh_token:usedToken })
+  }, 20000).then(function(res){
     return res.text().then(function(text){
-      if(!res.ok) throw new Error("Session expired. Lock and unlock again.");
-      var j = JSON.parse(text);
+      if(gen !== syncState.sessionGen || usedToken !== syncState.refreshToken)
+        throw new Error("Locked.");
+      if(!res.ok){
+        syncState.sessionExpired = true;
+        stopPolling();
+        setSyncStatus("Session expired. Lock kari fari unlock karo.");
+        throw new Error("Session expired. Lock and unlock again.");
+      }
+      var j = null;
+      try{ j = JSON.parse(text); }catch(e){}
+      if(!j || !j.access_token){
+        syncState.sessionExpired = true;
+        throw new Error("Session expired. Lock and unlock again.");
+      }
       syncState.accessToken = j.access_token;
       if(j.refresh_token) syncState.refreshToken = j.refresh_token;
-      syncState.expiresAt = Date.now() + ((j.expires_in || 3600) * 1000);
+      syncState.expiresAt = Date.now() + (Math.max(60, Math.min(86400, num(j.expires_in) || 3600)) * 1000);
+      syncState.sessionExpired = false;
       return j;
     });
   });
@@ -1526,9 +1612,11 @@ function ensureFreshToken(){
 }
 function restFetch(path, options, retried){
   options = options || {};
+  var timeoutMs = options.timeoutMs || 30000;
+  delete options.timeoutMs;
   return ensureFreshToken().then(function(){
     options.headers = supabaseHeaders(options.headers || {});
-    return fetch(SUPABASE_URL + path, options);
+    return fetchWithTimeout(SUPABASE_URL + path, options, timeoutMs);
   }).then(function(res){
     if(res.status === 401 && !retried){
       return refreshOnlineToken().then(function(){ return restFetch(path, options, true); });
@@ -1537,7 +1625,7 @@ function restFetch(path, options, retried){
   });
 }
 function applyRemoteData(row, announce){
-  if(!row) return;
+  if(!row || (!syncState.unlocked && !syncState.signingIn)) return;
   syncState.pendingRemote = null;
   db = normalizeData(row.data);
   syncState.baseData = snapshotState(db);
@@ -1558,7 +1646,7 @@ function fetchRemoteRow(){
   return restFetch("/rest/v1/app_state?id=eq.1&select=data,updated_at", { method:"GET" })
     .then(function(res){
       return res.text().then(function(text){
-        if(!res.ok) throw new Error("Could not load shared data (" + res.status + "). Run supabase-setup.sql in Supabase, then unlock again. " + text.slice(0,160));
+        if(!res.ok) throw new Error("Could not load shared data (" + res.status + "). Check internet, then unlock again.");
         var rows = JSON.parse(text || "[]");
         return rows && rows.length ? rows[0] : null;
       });
@@ -1579,9 +1667,14 @@ function createRemoteRow(){
 }
 function loadOnlineData(){
   setSyncStatus("Loading shared data…");
+  var gen = syncState.sessionGen;
   return fetchRemoteRow().then(function(row){
+    if(gen !== syncState.sessionGen) throw new Error("Locked.");
     if(row){ applyRemoteData(row, false); return row; }
-    return createRemoteRow().then(function(created){ applyRemoteData(created, false); return created; });
+    return createRemoteRow().then(function(created){
+      if(gen !== syncState.sessionGen) throw new Error("Locked.");
+      applyRemoteData(created, false); return created;
+    });
   });
 }
 function mergeConflictData(local, remote, baseSnapshot){
@@ -1598,11 +1691,11 @@ function mergeConflictData(local, remote, baseSnapshot){
   var added = 0, conflicts = 0, renumbered = [];
   function same(a, b){ return JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b); }
   ["parties","challans","bills","payments"].forEach(function(k){
-    var baseMap = {}, localMap = {}, remoteMap = {};
+    var baseMap = Object.create(null), localMap = Object.create(null), remoteMap = Object.create(null);
     (baseN[k] || []).forEach(function(x){ baseMap[x.id] = x; });
     (localN[k] || []).forEach(function(x){ localMap[x.id] = x; });
     (base[k] || []).forEach(function(x){ remoteMap[x.id] = x; });
-    var out = [], localKept = {};
+    var out = [], localKept = Object.create(null);
     function keep(item, fromLocal){
       out.push(deepClone(item));
       if(fromLocal) localKept[item.id] = 1;
@@ -1626,7 +1719,7 @@ function mergeConflictData(local, remote, baseSnapshot){
     if(k === "parties"){
       /* Be member e ej naam ni party banavi hoy to ek j rakho,
          khali detail biji mathi bharo. */
-      var seenParty = {}, deduped = [];
+      var seenParty = Object.create(null), deduped = [];
       out.forEach(function(x){
         var key = partyKey(x.name);
         if(key && seenParty[key]){
@@ -1669,7 +1762,7 @@ function mergeConflictData(local, remote, baseSnapshot){
     else if(r === b){ base.stock[s] = l; added++; }
     else if(l !== r){ base.stock[s] = r; conflicts++; }
   });
-  var bIds = {};
+  var bIds = Object.create(null);
   base.backups.forEach(function(b){ bIds[b.id] = 1; });
   (localN.backups || []).forEach(function(b){ if(!bIds[b.id]) base.backups.push(deepClone(b)); });
   base.backups = cleanBackups(base.backups);
@@ -1678,8 +1771,8 @@ function mergeConflictData(local, remote, baseSnapshot){
   base.challans.forEach(function(c){
     var n = int(c.no);
     if(n > 0){
-      if(c.type === "return") base.nextReturn = Math.max(base.nextReturn, n+1);
-      else base.nextIssue = Math.max(base.nextIssue, n+1);
+      if(c.type === "return") base.nextReturn = Math.min(MAX_COUNTER, Math.max(base.nextReturn, n+1));
+      else base.nextIssue = Math.min(MAX_COUNTER, Math.max(base.nextIssue, n+1));
     }
   });
   base.nextChallan = Math.max(base.nextIssue, base.nextReturn);
@@ -1689,7 +1782,7 @@ var saveRetryTimer = null;
 function scheduleSaveRetry(){
   clearTimeout(saveRetryTimer);
   saveRetryTimer = setTimeout(function(){
-    if(syncState.dirty && syncState.accessToken && syncState.unlocked) saveOnline(false);
+    if(syncState.dirty && syncState.accessToken && syncState.unlocked && !syncState.sessionExpired) saveOnline(false);
   }, 8000);
 }
 function saveOnline(immediate){
@@ -1699,17 +1792,19 @@ function saveOnline(immediate){
   syncState.saving = true;
   syncState.dirty = false;
   setSyncStatus("Saving online…");
+  var gen = syncState.sessionGen;
   var snapshot = JSON.stringify(db);
   var known = syncState.knownUpdatedAt;
   var path = "/rest/v1/app_state?id=eq.1&select=updated_at" + (known ? "&updated_at=eq." + encodeURIComponent(known) : "");
   return restFetch(path, {
     method:"PATCH",
     headers:{ "Prefer":"return=representation" },
-    body:JSON.stringify({ data:JSON.parse(snapshot) }),
+    body:'{"data":' + snapshot + '}',
     keepalive: !!immediate && snapshot.length < 60000
   }).then(function(res){
     return res.text().then(function(text){
       syncState.saving = false;
+      if(gen !== syncState.sessionGen) return false; /* Lock pachhi result feki do. */
       if(!res.ok){
         syncState.dirty = true;
         syncState.saveQueued = false;
@@ -1725,6 +1820,7 @@ function saveOnline(immediate){
            record merge kari fari save karo — kaam khovase nahi. */
         var localData = JSON.parse(snapshot);
         return fetchRemoteRow().then(function(row){
+          if(gen !== syncState.sessionGen) return false;
           if(!row){
             syncState.dirty = true;
             setSyncStatus("Save failed. Automatic fari try thase.");
@@ -1761,6 +1857,7 @@ function saveOnline(immediate){
     });
   }).catch(function(err){
     syncState.saving = false;
+    if(gen !== syncState.sessionGen) return false;
     syncState.dirty = true;
     syncState.saveQueued = false;
     setSyncStatus("Save failed. Check internet. Automatic fari try thase.");
@@ -1774,7 +1871,7 @@ function isEditingForm(){
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "lockPass");
 }
 function pollOnline(){
-  if(!syncState.unlocked || !syncState.accessToken || syncState.dirty || syncState.saving) return;
+  if(!syncState.unlocked || !syncState.accessToken || syncState.dirty || syncState.saving || syncState.sessionExpired) return;
   if(document.visibilityState === "hidden") return;
   if(ensureDailyBackup(false)){
     /* Navo divas: pehla edit pehla j aajnu backup, pachhi save. */
@@ -1785,6 +1882,7 @@ function pollOnline(){
     return;
   }
   if(syncState.polling) return; syncState.polling=true;
+  var gen = syncState.sessionGen;
   /* Pehla fakt updated_at check karo — akho data (backup sathe)
      darek 5 second e download na thay. Badlayu hoy to j full load. */
   restFetch("/rest/v1/app_state?id=eq.1&select=updated_at", { method:"GET" })
@@ -1797,6 +1895,7 @@ function pollOnline(){
       return fetchRemoteRow();
     });
   }).then(function(row){
+    if(gen !== syncState.sessionGen) return;
     if(!row || !row.updated_at || row.updated_at === syncState.knownUpdatedAt) return;
     if(!syncState.unlocked || syncState.dirty || syncState.saving) return;
     if(isEditingForm()){
@@ -1822,7 +1921,7 @@ document.addEventListener("visibilitychange", function(){
 });
 document.addEventListener("focusout", function(){
   setTimeout(function(){
-    if(syncState.pendingRemote && !isEditingForm() && !syncState.dirty && !syncState.saving){
+    if(syncState.unlocked && syncState.pendingRemote && !isEditingForm() && !syncState.dirty && !syncState.saving){
       var row = syncState.pendingRemote;
       syncState.pendingRemote = null;
       if(row.updated_at && row.updated_at !== syncState.knownUpdatedAt) applyRemoteData(row, true);
@@ -1871,8 +1970,34 @@ function partyStatusBadge(bakiPlates, dueAmount){
   if(due < 0) parts.push('Advance ' + money(-due));
   return '<span class="badge ' + (plates !== 0 ? 'baki' : 'due') + '">' + parts.join(' · ') + '</span>';
 }
+function partyAggregates(){
+  /* Badhi party nu baki/balance ek j pass ma — darek party mate
+     akhi challan/bill list fari fari scan nahi. */
+  var map = Object.create(null);
+  function entry(name){
+    var k = partyKey(name);
+    if(!map[k]){
+      var per = {}; SIZES.forEach(function(s){ per[s] = 0; });
+      map[k] = { outTotal:0, per:per, billed:0, paid:0, due:0 };
+    }
+    return map[k];
+  }
+  db.challans.forEach(function(c){
+    var e = entry(c.name), sign = c.type === "return" ? -1 : 1;
+    SIZES.forEach(function(s){ var q = sign * int(c.items && c.items[s]); e.per[s] += q; e.outTotal += q; });
+  });
+  db.bills.forEach(function(b){ entry(b.name).billed += num(b.amount); });
+  db.payments.forEach(function(p){ entry(p.name).paid += num(p.amount); });
+  Object.keys(map).forEach(function(k){
+    var e = map[k];
+    e.billed = Math.round(e.billed * 100) / 100;
+    e.paid = Math.round(e.paid * 100) / 100;
+    e.due = Math.round((e.billed - e.paid) * 100) / 100;
+  });
+  return map;
+}
 function allPartyNames(){
-  var seen = {}, names = [];
+  var seen = Object.create(null), names = [];
   function add(n){ n = String(n || "").trim(); if(n && !seen[partyKey(n)]){ seen[partyKey(n)] = 1; names.push(n); } }
   db.parties.forEach(function(p){ add(p.name); });
   db.challans.forEach(function(c){ add(c.name); });
@@ -1908,12 +2033,35 @@ function partyDetails(name){
   }
   return d;
 }
+function partyDetailsMap(){
+  var map = Object.create(null), latest = Object.create(null);
+  db.challans.forEach(function(c){
+    var k = partyKey(c.name);
+    if(!latest[k] || challanChron(latest[k], c) < 0) latest[k] = c;
+  });
+  allPartyNames().forEach(function(n){
+    var k = partyKey(n), c = latest[k], p = findParty(n);
+    var d = { name:n, site:c ? (c.site || "") : "", address:c ? (c.address || "") : "",
+      hastak:c ? (c.hastak || "") : "", gstin:c ? (c.gstin || "") : "", phone:"" };
+    if(p){
+      if(p.site) d.site = p.site;
+      if(p.address) d.address = p.address;
+      if(p.hastak) d.hastak = p.hastak;
+      if(p.gstin) d.gstin = p.gstin;
+      if(p.phone) d.phone = p.phone;
+    }
+    map[k] = d;
+  });
+  return map;
+}
 function ensureParty(name, site, address, hastak, gstin){
-  name = String(name || "").trim();
+  name = cleanText(name, 120);
+  site = cleanText(site, 200); address = cleanText(address, 300);
+  hastak = cleanText(hastak, 120); gstin = cleanText(gstin, 20);
   if(!name) return;
   /* Challan nu field GSTIN / Mobile bannenu chhe: 10 ank no number
      hoy to mobile tarike save karo, GSTIN bhusai na jay. */
-  var g = String(gstin || "").trim();
+  var g = gstin;
   var digits = g.replace(/\D/g, "");
   var asMobile = /^\+?[0-9\s-]+$/.test(g) && (digits.length === 10 || (digits.length === 12 && digits.indexOf("91") === 0));
   var p = findParty(name);
@@ -1983,7 +2131,11 @@ function renderDashboard(){
   rows += "</div>";
   $("dashStock").innerHTML = rows;
 
-  var pending = allPartyNames().map(function(n){ return { name:n, bal:partyBalance(n) }; })
+  var agg = partyAggregates();
+  var pending = allPartyNames().map(function(n){
+      var e = agg[partyKey(n)] || { billed:0, paid:0, due:0 };
+      return { name:n, bal:e };
+    })
     .filter(function(x){ return x.bal.due !== 0; })
     .sort(function(a,b){ return b.bal.due - a.bal.due; });
   $("dashPending").innerHTML = pending.length ? pending.map(function(x){
@@ -1997,6 +2149,7 @@ function renderDashboard(){
     : '<div class="empty"><span class="big">0</span>No challan yet. Tap Issue Challan above to make your first challan.</div>';
 }
 function stat(n, label, cls){
+  if(["red","green","amber"].indexOf(cls) === -1) cls = "";
   return '<div class="stat ' + cls + '"><div class="n">' + esc(n) + '</div><div class="l">' + esc(label) + '</div></div>';
 }
 function recordTime(x){ return num(x && x.createdAt) || 0; }
@@ -2024,7 +2177,7 @@ function renderStock(){
   SIZES.forEach(function(s, i){
     var av = int(db.stock[s]) - out[s];
     html += '<div class="tr"><div class="td" style="font-weight:900;font-size:17px">' + esc(sizeLabel(s)) + '</div>' +
-      '<div><input class="qty-input" type="number" min="0" step="1" inputmode="numeric" id="stock-' + i + '" value="' + (keep ? esc(keep[i]) : int(db.stock[s])) + '" oninput="stockDirty=true" aria-label="Total stock ' + esc(s) + '"></div>' +
+      '<div><input class="qty-input" type="number" min="0" max="' + MAX_QTY + '" step="1" inputmode="numeric" id="stock-' + i + '" value="' + (keep ? esc(keep[i]) : int(db.stock[s])) + '" oninput="stockDirty=true" aria-label="Total stock ' + esc(s) + '"></div>' +
       '<div class="td num">' + out[s] + '</div>' +
       '<div class="td num' + (av < 0 ? " neg" : "") + '">' + av + '</div></div>';
   });
@@ -2042,9 +2195,9 @@ function saveStock(){
       function(){ saveStock._confirmed = true; saveStock(); saveStock._confirmed = false; });
     return;
   }
-  var bad = SIZES.some(function(s, i){ var v = $("stock-" + i).value; return v !== "" && (num(v) < 0 || num(v) % 1 !== 0); });
+  var bad = SIZES.some(function(s, i){ var v = $("stock-" + i).value; return v !== "" && (num(v) < 0 || num(v) > MAX_QTY || num(v) % 1 !== 0); });
   if(bad){ toast("Stock full number ma lakho, decimal ke minus nahi"); return; }
-  SIZES.forEach(function(s, i){ db.stock[s] = Math.max(0, Math.floor(num($("stock-" + i).value))); });
+  SIZES.forEach(function(s, i){ db.stock[s] = clampInt($("stock-" + i).value, MAX_QTY); });
   stockDirty = false;
   if(persist()) toast("Stock saved online ✓");
   renderAll();
@@ -2059,7 +2212,7 @@ function buildQtyGrid(){
     '<div class="td num"><span class="gu">નંગ</span> Qty</div></div>';
   SIZES.forEach(function(s, i){
     html += '<div class="tr"><div class="td size">' + esc(sizeLabel(s)) + '</div>' +
-      '<div><input class="qty-input" type="number" min="0" step="1" inputmode="numeric" id="qty-' + i + '" placeholder="0" aria-label="Quantity ' + esc(s) + '"></div></div>';
+      '<div><input class="qty-input" type="number" min="0" max="' + MAX_QTY + '" step="1" inputmode="numeric" id="qty-' + i + '" placeholder="0" aria-label="Quantity ' + esc(s) + '"></div></div>';
   });
   html += '<div class="tr total-row"><div class="td"><span class="gu">ટોટલ</span> · TOTAL</div>' +
     '<div class="td num" id="qtyTotal">0</div></div>';
@@ -2071,7 +2224,7 @@ function buildQtyGrid(){
 function readItems(){
   var items = {}, total = 0;
   SIZES.forEach(function(s, i){
-    var q = Math.max(0, Math.floor(num($("qty-" + i).value)));
+    var q = clampInt($("qty-" + i).value, MAX_QTY);
     items[s] = q; total += q;
   });
   return { items:items, total:total };
@@ -2133,31 +2286,32 @@ function resetChallanForm(){
   updateQtyTotal();
 }
 function saveChallan(){
-  var name = $("cName").value.trim();
+  var name = cleanText($("cName").value, 120);
   if(!name){ toast("Write party name first"); $("cName").focus(); return; }
-  var badQty = SIZES.some(function(s, i){ var v = $("qty-" + i).value; return v !== "" && (num(v) < 0 || num(v) % 1 !== 0); });
+  if($("cDate").value && !validISODate($("cDate").value)){ toast("Date barabar lakho"); $("cDate").focus(); return; }
+  var badQty = SIZES.some(function(s, i){ var v = $("qty-" + i).value; return v !== "" && (num(v) < 0 || num(v) > MAX_QTY || num(v) % 1 !== 0); });
   if(badQty){ toast("Qty full number ma lakho, decimal ke minus nahi"); return; }
   var r = readItems();
   if(r.total <= 0){ toast("Write quantity for at least one size"); return; }
   var no = $("cNo").value.trim();
   if(!no){ toast("Challan number lakho"); $("cNo").focus(); return; }
-  if(!/^\d+$/.test(no) || int(no) <= 0){ toast("Challan number fakt positive number lakho (1, 2, 3...)"); $("cNo").focus(); return; }
+  if(!/^\d{1,9}$/.test(no) || int(no) <= 0){ toast("Challan number fakt positive number lakho (1, 2, 3...)"); $("cNo").focus(); return; }
   var data = {
     type: challanType,
     no: no,
     date: $("cDate").value || todayISO(),
     name: name,
-    site: $("cSite").value.trim(),
-    address: $("cAddress").value.trim(),
-    hastak: $("cHastak").value.trim(),
-    gstin: $("cGstin").value.trim(),
+    site: cleanText($("cSite").value, 200),
+    address: cleanText($("cAddress").value, 300),
+    hastak: cleanText($("cHastak").value, 120),
+    gstin: cleanText($("cGstin").value, 20),
     items: r.items,
     total: r.total,
-    vehicle: $("cVehicle").value.trim().toUpperCase(),
-    driver: $("cDriver").value.trim(),
-    driverNo: $("cDriverNo").value.trim(),
-    note: $("cNote").value.trim(),
-    source: $("cSource").value || "Own"
+    vehicle: cleanText($("cVehicle").value, 20).toUpperCase(),
+    driver: cleanText($("cDriver").value, 120),
+    driverNo: cleanText($("cDriverNo").value, 20),
+    note: cleanText($("cNote").value, 300),
+    source: $("cSource").value === "Supplier" ? "Supplier" : "Own"
   };
   var dup = null;
   if(no !== ""){
@@ -2256,20 +2410,20 @@ function challanItem(c){
   if(c.driver) meta.push("ડ્રાઈવર: " + esc(c.driver));
   return '<div class="item"><div class="top"><div>' +
     '<div class="title">' + esc(challanLabel(c)) + ' · ' + esc(c.name) + ' ' +
-    '<span class="badge ' + c.type + '">' + (c.type === "issue" ? "ISSUE આપેલ" : "RETURN પરત") + '</span></div>' +
+    '<span class="badge ' + (c.type === "return" ? "return" : "issue") + '">' + (c.type === "return" ? "RETURN પરત" : "ISSUE આપેલ") + '</span></div>' +
     '<div class="meta">' + fmtDate(c.date) + (meta.length ? " · " + meta.join(" · ") : "") + '</div></div>' +
     '<div class="amt">' + challanQty(c) + ' <span style="font-size:13px;color:var(--muted)">plates</span></div></div>' +
     (chips ? '<div class="chips">' + chips + '</div>' : "") +
     '<div class="actions">' +
-    '<button onclick="viewChallan(\'' + c.id + '\')">View · જુઓ</button>' +
-    '<button onclick="printChallan(\'' + c.id + '\')">Print / PDF</button>' +
-    '<button onclick="editChallan(\'' + c.id + '\')">Edit</button>' +
-    '<button class="danger" onclick="deleteChallan(\'' + c.id + '\')">Delete</button>' +
+    '<button onclick="viewChallan(decodeURIComponent(\'' + jsArg(c.id) + '\'))">View · જુઓ</button>' +
+    '<button onclick="printChallan(decodeURIComponent(\'' + jsArg(c.id) + '\'))">Print / PDF</button>' +
+    '<button onclick="editChallan(decodeURIComponent(\'' + jsArg(c.id) + '\'))">Edit</button>' +
+    '<button class="danger" onclick="deleteChallan(decodeURIComponent(\'' + jsArg(c.id) + '\'))">Delete</button>' +
     '</div></div>';
 }
 function moreNote50(total){return total>50?'<div class="empty">Haji '+(total-50)+' more chhe — upar search ma lakho etle jaldi malse.</div>':"";}
 function renderChallans(){
-  var q = $("chSearch").value.trim().toLowerCase();
+  var q = $("chSearch").value.trim().toLowerCase().slice(0, 100);
   var f = $("chFilter").value;
   var list = db.challans.slice().sort(byDateDesc).filter(function(c){
     if(f !== "all" && c.type !== f) return false;
@@ -2297,7 +2451,7 @@ function viewChallan(id){
     var rate = c.rates && c.rates[s] != null ? c.rates[s] : "";
     var type = (c.rateTypes && c.rateTypes[s]) || "Pc";
     return '<tr><td class="sz">' + esc(s === "Patra" ? "પતરા" : s) + '</td><td class="qt">' + (q ? q : "–") + '</td>' +
-      '<td class="rent-col"><span class="rate-cell"><input class="ch-rate" data-i="' + i + '" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="' + esc(rate) + '" oninput="updateChallanRent(true)">' +
+      '<td class="rent-col"><span class="rate-cell"><input class="ch-rate" data-i="' + i + '" type="number" min="0" max="' + MAX_RATE + '" step="any" inputmode="decimal" placeholder="0" value="' + esc(rate) + '" oninput="updateChallanRent(true)">' +
       '<select class="ch-rate-type" data-i="' + i + '" onchange="updateChallanRent(true)"><option value="Pc"' + (type==="Pc"?" selected":"") + '>/Pc</option><option value="Sqft"' + (type==="Sqft"?" selected":"") + '>/Sqft</option></select></span></td>' +
       '<td class="rent-col" id="chUnit' + i + '">0.00</td><td class="rent-col" id="chPerDay' + i + '">0.00</td>' +
       '<td class="rent-col amt-cell" id="chAmt' + i + '">0</td></tr>';
@@ -2333,7 +2487,7 @@ function viewChallan(id){
           '<div class="t-row"><div class="gu">ડ્રાઈવર નંબર</div><div>' + esc(c.driverNo || "—") + '</div></div>' +
         '</div>' +
       '</div>' +
-      '<div><p class="paper-days">Days · <span class="gu">દિવસ</span><input id="paperDays" type="number" min="0" step="1" inputmode="numeric" value="' + esc(c.rentDays == null ? 30 : c.rentDays) + '" oninput="updateChallanRent(true)"></p>' +
+      '<div><p class="paper-days">Days · <span class="gu">દિવસ</span><input id="paperDays" type="number" min="0" max="' + MAX_DAYS + '" step="1" inputmode="numeric" value="' + esc(c.rentDays == null ? 30 : c.rentDays) + '" oninput="updateChallanRent(true)"></p>' +
       '<div class="rent-wrap" style="margin-top:8px"><table class="rent-table"><thead><tr><th>SIZE</th><th>QTY</th><th class="rent-col">@</th><th class="rent-col">UNIT RATE</th><th class="rent-col">PER DAY</th><th class="rent-col">AMOUNT</th></tr></thead><tbody>' + rows +
         '<tr class="rent-total"><td class="sz gu">ટોટલ</td><td class="qt">' + challanQty(c) + '</td><td class="rent-col"></td><td class="rent-col"></td><td class="rent-col" id="chRentPerDay">0.00</td><td class="rent-col" id="chRentTotal">0</td></tr>' +
       '</tbody></table></div></div>' +
@@ -2359,14 +2513,14 @@ function updateChallanRent(save){
   var c = null;
   db.challans.forEach(function(x){ if(x.id === currentPaper.id) c = x; });
   if(!c || !$("paperDays")) return;
-  var days = Math.max(0, num($("paperDays").value));
+  var days = clampInt($("paperDays").value, MAX_DAYS);
   if(save){ c.rates = c.rates || {}; c.rateTypes = c.rateTypes || {}; c.rentDays = days; }
   var total = 0, perDayTotal = 0, anyRate = false;
   SIZES.forEach(function(s, i){
     var rateEl = document.querySelector('.ch-rate[data-i="' + i + '"]');
     var typeEl = document.querySelector('.ch-rate-type[data-i="' + i + '"]');
     if(!rateEl) return;
-    var rate = Math.max(0, num(rateEl.value)), type = typeEl ? typeEl.value : "Pc";
+    var rate = clampNum(rateEl.value, MAX_RATE), type = (typeEl && typeEl.value === "Sqft") ? "Sqft" : "Pc";
     if(rate > 0) anyRate = true;
     if(save){ c.rates[s] = rateEl.value === "" ? "" : rate; c.rateTypes[s] = type; }
     var r = rentCalc(s, int(c.items && c.items[s]), rate, type, days);
@@ -2424,7 +2578,7 @@ function paperText(){
 function sharePaper(){
   var text = paperText(); if(!text) return;
   if(navigator.share){ navigator.share({ title:"N. G. PLATE DEPO", text:text }).catch(function(){}); }
-  else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 }
 function copyPaper(){
   var text = paperText(); if(!text) return;
@@ -2475,7 +2629,7 @@ function whatsAppReminder(name){
   var text = reminderText(name);
   var mobile = partyMobile(name);
   if(mobile){
-    window.open("https://wa.me/" + mobile + "?text=" + encodeURIComponent(text), "_blank");
+    window.open("https://wa.me/" + mobile + "?text=" + encodeURIComponent(text), "_blank", "noopener");
   }else{
     /* Mobile nathi — message copy karo, party ne mokli shakay. */
     function done(ok){ toast(ok ? "Mobile number nathi. Reminder message copy thayo ✓ WhatsApp ma paste karo" : "Mobile number nathi ane copy pan thayu nahi."); }
@@ -2484,8 +2638,8 @@ function whatsAppReminder(name){
     else done(fallbackCopy(text));
   }
 }
-function reminderButton(name){
-  if(!hasBaki(name)) return "";
+function reminderButton(name, knownHasBaki){
+  if(!(knownHasBaki == null ? hasBaki(name) : knownHasBaki)) return "";
   return '<button class="wa" onclick="event.stopPropagation();whatsAppReminder(decodeURIComponent(\'' +
     partyNameArg(name) + '\'))">WhatsApp Reminder</button>';
 }
@@ -2493,11 +2647,12 @@ function reminderButton(name){
 /* ---------- parties ---------- */
 var editingPartyId = null;
 function saveParty(){
-  var name = $("pName").value.trim();
+  var name = cleanText($("pName").value, 120);
   if(!name){ toast("Write party name first"); $("pName").focus(); return; }
   var data = {
-    name:name, site:$("pSite").value.trim(), address:$("pAddress").value.trim(),
-    hastak:$("pHastak").value.trim(), gstin:$("pGstin").value.trim(), phone:$("pPhone").value.trim()
+    name:name, site:cleanText($("pSite").value, 200), address:cleanText($("pAddress").value, 300),
+    hastak:cleanText($("pHastak").value, 120), gstin:cleanText($("pGstin").value, 20),
+    phone:cleanText($("pPhone").value, 20)
   };
   var existing = findParty(name);
   if(editingPartyId && existing && existing.id !== editingPartyId){
@@ -2569,7 +2724,7 @@ function partySearchText(n){
   db.challans.forEach(function(c){ if(partyKey(c.name) === partyKey(n) && c.site) sites.push(c.site); });
   return (n + " " + (p ? [p.site,p.address,p.hastak,p.gstin,p.phone].join(" ") : "") + " " + sites.join(" ")).toLowerCase();
 }
-function partyNameArg(n){ return encodeURIComponent(n).replace(/'/g,"%27"); }
+function partyNameArg(n){ return jsArg(n); }
 function renderParties(){
   var sel = $("partyDetailSelect");
   if(sel){
@@ -2581,14 +2736,28 @@ function renderParties(){
     }).join("");
     sel.value = cur;
   }
-  var q = $("partySearch").value.trim().toLowerCase();
+  var q = $("partySearch").value.trim().toLowerCase().slice(0, 100);
+  var searchMap = null;
+  if(q){
+    searchMap = Object.create(null);
+    db.challans.forEach(function(c){
+      var k = partyKey(c.name);
+      searchMap[k] = (searchMap[k] || "") + " " + (c.site || "");
+    });
+  }
+  var agg = partyAggregates();
   var names = allPartyNames().filter(function(n){
-    return !q || partySearchText(n).indexOf(q) !== -1;
+    if(!q) return true;
+    var p = findParty(n);
+    var hay = (n + " " + (p ? [p.site,p.address,p.hastak,p.gstin,p.phone].join(" ") : "") +
+      " " + (searchMap[partyKey(n)] || "")).toLowerCase();
+    return hay.indexOf(q) !== -1;
   });
   $("partyList").innerHTML = names.length ? names.slice(0,50).map(function(n){
     var p = findParty(n);
-    var out = partyOut(n);
-    var bal = partyBalance(n);
+    var e = agg[partyKey(n)] || { outTotal:0, per:{}, billed:0, paid:0, due:0 };
+    var out = { total:e.outTotal, per:e.per };
+    var bal = e;
     var chips = SIZES.filter(function(s){ return out.per[s] !== 0; })
       .map(function(s){ return '<span class="chip">' + esc(s) + ' × ' + out.per[s] + '</span>'; }).join("");
     var meta = [];
@@ -2607,9 +2776,9 @@ function renderParties(){
       '<button class="primary" onclick="event.stopPropagation();openPartyDetail(decodeURIComponent(\'' + arg + '\'))">Detail Juo · વિગત જુઓ</button>' +
       '<button onclick="event.stopPropagation();partyChallan(decodeURIComponent(\'' + arg + '\'),\'issue\')">Issue Challan</button>' +
       '<button onclick="event.stopPropagation();partyChallan(decodeURIComponent(\'' + arg + '\'),\'return\')">Return Challan</button>' +
-      reminderButton(n) +
-      (p ? '<button onclick="event.stopPropagation();editParty(\'' + p.id + '\')">Edit</button>' +
-           '<button class="danger" onclick="event.stopPropagation();deleteParty(\'' + p.id + '\')">Delete</button>' : "") +
+      reminderButton(n, out.total > 0 || bal.due > 0) +
+      (p ? '<button onclick="event.stopPropagation();editParty(decodeURIComponent(\'' + jsArg(p.id) + '\'))">Edit</button>' +
+           '<button class="danger" onclick="event.stopPropagation();deleteParty(decodeURIComponent(\'' + jsArg(p.id) + '\'))">Delete</button>' : "") +
       '</div></div>';
   }).join("") + moreNote50(names.length)
   : '<div class=\"empty\"><span class=\"big\">0</span>' + (q ? 'Aa naam / mobile / site ni party mali nahi.' : 'No party yet. Add your first party above.') + '</div>';
@@ -2702,7 +2871,7 @@ function renderPartyDetail(){
       '<div class="qty">' + (h.isReturn ? "−" : "+") + h.qty + '</div></div>' +
       (chips ? '<div class="chips">' + chips + '</div>' : "") +
       '<div class="pd-running">આ પછી બાકી: ' + h.running + ' પ્લેટ</div>' +
-      '<div class="actions"><button onclick="viewChallan(\'' + esc(c.id) + '\')">Challan Juo · Print</button></div></div>';
+      '<div class="actions"><button onclick="viewChallan(decodeURIComponent(\'' + jsArg(c.id) + '\'))">Challan Juo · Print</button></div></div>';
   }).join("");
   if(!hist) hist = '<div class="empty">Aa filter ma koi challan nathi.</div>';
 
@@ -2728,7 +2897,7 @@ function renderPartyDetail(){
   box.innerHTML =
     '<div class="card"><div class="btn-row" style="margin-bottom:12px">' +
       '<button class="btn ghost small" onclick="goPage(\'parties\')">← Badhi Party</button>' +
-      (p && p.phone ? '<a class="btn green small" style="text-align:center;text-decoration:none" href="tel:' + esc(p.phone) + '">Call Karo</a>' : "") +
+      (p && p.phone ? '<a class="btn green small" style="text-align:center;text-decoration:none" href="tel:' + esc(String(p.phone).replace(/[^+0-9]/g, "")) + '">Call Karo</a>' : "") +
     '</div>' +
     '<div class="pd-head"><div><p class="sub" style="margin:0;font-weight:900;letter-spacing:.05em">PARTY DETAIL · પાર્ટી વિગત</p>' +
     '<div class="pd-name">' + esc(name) + '</div>' +
@@ -2790,8 +2959,8 @@ function renderBillTable(items){
     var r = items[s] || {};
     var type = r.type || "Pc";
     return '<tr><td>' + esc(s === "Patra" ? "પતરા" : s) + '</td>' +
-      '<td><input class="qty-input" id="bq' + i + '" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="' + esc(r.qty == null ? "" : r.qty) + '" oninput="calcBillTable(true)"></td>' +
-      '<td><span class="rate-cell"><input id="br' + i + '" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="' + esc(r.rate == null ? "" : r.rate) + '" oninput="calcBillTable(true)">' +
+      '<td><input class="qty-input" id="bq' + i + '" type="number" min="0" max="' + MAX_QTY + '" step="any" inputmode="decimal" placeholder="0" value="' + esc(r.qty == null ? "" : r.qty) + '" oninput="calcBillTable(true)"></td>' +
+      '<td><span class="rate-cell"><input id="br' + i + '" type="number" min="0" max="' + MAX_RATE + '" step="any" inputmode="decimal" placeholder="0" value="' + esc(r.rate == null ? "" : r.rate) + '" oninput="calcBillTable(true)">' +
       '<select id="bt' + i + '" onchange="calcBillTable(true)"><option value="Pc"' + (type==="Pc"?" selected":"") + '>/Pc</option><option value="Sqft"' + (type==="Sqft"?" selected":"") + '>/Sqft</option></select></span></td>' +
       '<td id="bu' + i + '">0.00</td><td id="bp' + i + '">0.00</td><td class="amt-cell" id="ba' + i + '">0</td></tr>';
   }).join("");
@@ -2803,7 +2972,8 @@ function collectBillRows(){
   var days = billPeriodDays(), items = {}, total = 0, qtyTotal = 0, perDayTotal = 0;
   SIZES.forEach(function(s, i){
     if(!$("bq"+i)) return;
-    var qty = Math.max(0, num($("bq"+i).value)), rate = Math.max(0, num($("br"+i).value)), type = $("bt"+i).value;
+    var qty = clampNum($("bq"+i).value, MAX_QTY), rate = clampNum($("br"+i).value, MAX_RATE),
+        type = $("bt"+i).value === "Sqft" ? "Sqft" : "Pc";
     var r = rentCalc(s, qty, rate, type, days);
     items[s] = { qty:qty, rate:rate, type:type, unit:r.unit, perDay:r.perDay, amount:Math.round(r.amount*100)/100 };
     total += r.amount; qtyTotal += qty; perDayTotal += r.perDay;
@@ -2834,13 +3004,18 @@ function loadPartyBalance(){
   toast("Bal loaded: " + loaded + " plates · બાકી માલ");
 }
 function saveBill(confirmedMismatch, confirmedDup){
-  var name = $("bName").value.trim();
+  var name = cleanText($("bName").value, 120);
   var calc = calcBillTable(false);
+  if(($("bDate").value && !validISODate($("bDate").value)) ||
+     ($("bFrom").value && !validISODate($("bFrom").value)) ||
+     ($("bTo").value && !validISODate($("bTo").value))){ toast("Date barabar lakho"); return; }
   if($("bFrom").value && $("bTo").value && $("bFrom").value > $("bTo").value){ toast("From date, To date karta pachhi chhe. Date check karo."); return; }
+  if(calc && calc.days > MAX_DAYS){ toast("Bill period bau lombo chhe. From/To date check karo."); return; }
   var negBill = SIZES.some(function(s, i){
-    return ($("bq"+i) && num($("bq"+i).value) < 0) || ($("br"+i) && num($("br"+i).value) < 0);
-  }) || num($("bAmount").value) < 0;
-  if(negBill){ toast("Qty / rate / amount minus ma na lakho"); return; }
+    return ($("bq"+i) && (num($("bq"+i).value) < 0 || num($("bq"+i).value) > MAX_QTY)) ||
+           ($("br"+i) && (num($("br"+i).value) < 0 || num($("br"+i).value) > MAX_RATE));
+  }) || num($("bAmount").value) < 0 || num($("bAmount").value) > MAX_MONEY;
+  if(negBill){ toast("Qty / rate / amount barabar lakho, minus ke bau motu nahi"); return; }
   var amount = billAmountManual ? num($("bAmount").value)
     : (calc && calc.total > 0 ? calc.total : num($("bAmount").value));
   if(!name){ toast("Write party name first"); $("bName").focus(); return; }
@@ -2856,7 +3031,7 @@ function saveBill(confirmedMismatch, confirmedDup){
   var dupBill = null;
   if($("bNo").value.trim()){
     db.bills.forEach(function(b){
-      if(b.id !== editingBillId && String(b.no || "").trim().toLowerCase() === $("bNo").value.trim().toLowerCase()) dupBill = b;
+      if(b.id !== editingBillId && String(b.no || "").trim().toLowerCase() === cleanText($("bNo").value, 20).toLowerCase()) dupBill = b;
     });
   }
   if(dupBill && !confirmedDup){
@@ -2865,8 +3040,9 @@ function saveBill(confirmedMismatch, confirmedDup){
       function(){ saveBill(confirmedMismatch, true); });
     return;
   }
-  var data = { name:name, amount:amount, no:$("bNo").value.trim(),
-    date:$("bDate").value || todayISO(), note:$("bNote").value.trim(),
+  var data = { name:name, amount:Math.round(clampNum(amount, MAX_MONEY) * 100) / 100,
+    no:cleanText($("bNo").value, 20),
+    date:$("bDate").value || todayISO(), note:cleanText($("bNote").value, 300),
     from:$("bFrom").value, to:$("bTo").value, days:calc ? calc.days : 0, items:items };
   if(editingBillId){
     var foundBill = false;
@@ -2966,7 +3142,7 @@ function renderBills(){
   $("billTotals").innerHTML = '<div class="totals-line"><span>Total Bills: ' + money(total) +
     '</span><span>Paid: ' + money(paid) + '</span><span class="' + (total-paid > 0 ? "neg" : "") +
     '">Pending: ' + money(total - paid) + '</span></div>';
-  var bq = $("billSearch") ? $("billSearch").value.trim().toLowerCase() : "";
+  var bq = $("billSearch") ? $("billSearch").value.trim().toLowerCase().slice(0, 100) : "";
   var list = db.bills.slice().sort(byDateDesc).filter(function(b){
     if(!bq) return true;
     return [b.name, b.no, b.note, fmtDate(b.date), b.date, b.amount].join(" ").toLowerCase().indexOf(bq) !== -1;
@@ -2976,10 +3152,10 @@ function renderBills(){
       '<div class="meta">' + fmtDate(b.date) + (b.no ? " · Bill No. " + esc(b.no) : "") +
       (b.note ? " · " + esc(b.note) : "") + '</div></div>' +
       '<div class="amt">' + money(b.amount) + '</div></div>' +
-      '<div class="actions"><button onclick="viewBill(\'' + b.id + '\')">View · જુઓ</button>' +
-      '<button onclick="printBill(\'' + b.id + '\')">Print / PDF</button>' +
-      '<button onclick="editBill(\'' + b.id + '\')">Edit</button>' +
-      '<button class="danger" onclick="deleteBill(\'' + b.id + '\')">Delete</button></div></div>';
+      '<div class="actions"><button onclick="viewBill(decodeURIComponent(\'' + jsArg(b.id) + '\'))">View · જુઓ</button>' +
+      '<button onclick="printBill(decodeURIComponent(\'' + jsArg(b.id) + '\'))">Print / PDF</button>' +
+      '<button onclick="editBill(decodeURIComponent(\'' + jsArg(b.id) + '\'))">Edit</button>' +
+      '<button class="danger" onclick="deleteBill(decodeURIComponent(\'' + jsArg(b.id) + '\'))">Delete</button></div></div>';
   }).join("") + moreNote50(list.length) : '<div class=\"empty\"><span class=\"big\">₹0</span>' +
     (db.bills.length ? "No bill found for this search." : "No bill yet. Add your first rent bill above.") + '</div>';
 }
@@ -2987,12 +3163,15 @@ function renderBills(){
 /* ---------- payments ---------- */
 var editingPayId = null;
 function savePayment(){
-  var name = $("payName").value.trim();
+  var name = cleanText($("payName").value, 120);
   var amount = num($("payAmount").value);
   if(!name){ toast("Write party name first"); $("payName").focus(); return; }
-  if(amount <= 0){ toast("Write payment amount"); $("payAmount").focus(); return; }
-  var data = { name:name, amount:amount, date:$("payDate").value || todayISO(),
-    mode:$("payMode").value, note:$("payNote").value.trim() };
+  if(amount <= 0 || amount > MAX_MONEY){ toast("Payment amount barabar lakho"); $("payAmount").focus(); return; }
+  if($("payDate").value && !validISODate($("payDate").value)){ toast("Date barabar lakho"); $("payDate").focus(); return; }
+  var modes = ["Cash","UPI","Bank","Cheque","Other"];
+  var data = { name:name, amount:Math.round(amount * 100) / 100, date:$("payDate").value || todayISO(),
+    mode:modes.indexOf($("payMode").value) !== -1 ? $("payMode").value : "Cash",
+    note:cleanText($("payNote").value, 300) };
   if(editingPayId){
     var foundPay = false;
     db.payments.forEach(function(p){ if(p.id === editingPayId){ Object.assign(p, data); foundPay = true; } });
@@ -3010,7 +3189,8 @@ function editPayment(id){
   if(!p) return;
   editingPayId = id;
   $("payName").value = p.name; $("payAmount").value = p.amount;
-  $("payDate").value = p.date || todayISO(); $("payMode").value = p.mode || "Cash";
+  $("payDate").value = p.date || todayISO();
+  $("payMode").value = ["Cash","UPI","Bank","Cheque","Other"].indexOf(p.mode) !== -1 ? p.mode : "Cash";
   $("payNote").value = p.note || "";
   $("payFormTitle").innerHTML = 'Edit Payment <span class="gu">પેમેન્ટ બદલો</span>';
   $("cancelPayBtn").style.display = "";
@@ -3036,7 +3216,7 @@ function renderPayments(){
   var billed = 0; db.bills.forEach(function(b){ billed += num(b.amount); });
   $("payTotals").innerHTML = '<div class="totals-line"><span>Total Received: ' + money(total) +
     '</span><span class="' + (billed-total > 0 ? "neg" : "") + '">Pending: ' + money(billed - total) + '</span></div>';
-  var pq = $("paySearch") ? $("paySearch").value.trim().toLowerCase() : "";
+  var pq = $("paySearch") ? $("paySearch").value.trim().toLowerCase().slice(0, 100) : "";
   var list = db.payments.slice().sort(byDateDesc).filter(function(p){
     if(!pq) return true;
     return [p.name, p.mode, p.note, fmtDate(p.date), p.date, p.amount].join(" ").toLowerCase().indexOf(pq) !== -1;
@@ -3046,8 +3226,8 @@ function renderPayments(){
       '<div class="meta">' + fmtDate(p.date) + " · " + esc(p.mode || "Cash") +
       (p.note ? " · " + esc(p.note) : "") + '</div></div>' +
       '<div class="amt" style="color:var(--green)">' + money(p.amount) + '</div></div>' +
-      '<div class="actions"><button onclick="editPayment(\'' + p.id + '\')">Edit</button>' +
-      '<button class="danger" onclick="deletePayment(\'' + p.id + '\')">Delete</button></div></div>';
+      '<div class="actions"><button onclick="editPayment(decodeURIComponent(\'' + jsArg(p.id) + '\'))">Edit</button>' +
+      '<button class="danger" onclick="deletePayment(decodeURIComponent(\'' + jsArg(p.id) + '\'))">Delete</button></div></div>';
   }).join("") + moreNote50(list.length) : '<div class=\"empty\"><span class=\"big\">₹0</span>' +
     (db.payments.length ? "No payment found for this search." : "No payment yet. Add your first payment above.") + '</div>';
 }
@@ -3060,10 +3240,11 @@ function regSigned(c, size){
   return c.type === "return" ? -q : q;
 }
 function registerData(){
-  var party = $("regParty") ? $("regParty").value : "";
-  var from = $("regFrom") ? $("regFrom").value : "";
-  var to = $("regTo") ? $("regTo").value : "";
-  var source = $("regSource") ? $("regSource").value : "all";
+  var party = $("regParty") ? cleanText($("regParty").value, 120) : "";
+  var from = $("regFrom") ? validISODate($("regFrom").value) : "";
+  var to = $("regTo") ? validISODate($("regTo").value) : "";
+  var source = ($("regSource") && ($("regSource").value === "Own" || $("regSource").value === "Supplier"))
+    ? $("regSource").value : "all";
   if(from && to && from > to){ var tmpD = from; from = to; to = tmpD; }
   var op = {}, cl = {};
   SIZES.forEach(function(s){ op[s] = 0; });
@@ -3081,13 +3262,12 @@ function registerData(){
   });
   cols.sort(challanChron);
   var issued = {}, received = {}, totIssued = 0, totReceived = 0;
-  SIZES.forEach(function(s){
-    cl[s] = op[s]; issued[s] = 0; received[s] = 0;
-    cols.forEach(function(c){
+  SIZES.forEach(function(s){ cl[s] = op[s]; issued[s] = 0; received[s] = 0; });
+  cols.forEach(function(c){
+    SIZES.forEach(function(s){
       var q = int(c.items && c.items[s]);
-      if(c.type === "return"){ received[s] += q; totReceived += q; }
-      else { issued[s] += q; totIssued += q; }
-      cl[s] += regSigned(c, s);
+      if(c.type === "return"){ received[s] += q; totReceived += q; cl[s] -= q; }
+      else { issued[s] += q; totIssued += q; cl[s] += q; }
     });
   });
   var totOp = 0, totCl = 0;
@@ -3328,8 +3508,8 @@ function renderBackup(){
       '<div class="meta">' + esc(backupTimeText(b.createdAt)) + ' · ' + backupSizeText(b.size) +
       (counts.length ? ' · ' + counts.join(" · ") : "") + '</div></div></div>' +
       '<div class="actions">' +
-      '<button onclick="downloadBackup(\'' + esc(b.id) + '\')">⬇ Download</button>' +
-      '<button class="primary" onclick="restoreBackup(\'' + esc(b.id) + '\')">Restore Karo</button>' +
+      '<button onclick="downloadBackup(decodeURIComponent(\'' + jsArg(b.id) + '\'))">⬇ Download</button>' +
+      '<button class="primary" onclick="restoreBackup(decodeURIComponent(\'' + jsArg(b.id) + '\'))">Restore Karo</button>' +
       '</div></div>';
   }).join("");
 }
@@ -3345,6 +3525,7 @@ $("importFile").addEventListener("change", function(){
       if(!d || typeof d !== "object" || Array.isArray(d) || !d.stock || typeof d.stock !== "object" || Array.isArray(d.stock)) throw new Error("bad file");
       ["parties","challans","bills","payments"].forEach(function(k){
         if(d[k] != null && !Array.isArray(d[k])) throw new Error("bad file");
+        if(Array.isArray(d[k]) && d[k].length > MAX_RECORDS) throw new Error("bad file");
       });
       askConfirm("Restore backup?",
         "File ma " + (d.challans || []).length + " challan, " + (d.parties || []).length + " party, " +
@@ -3378,12 +3559,13 @@ function guardFail(msg){
   err.textContent = msg;
   err.classList.add("show");
 }
+var guardBusy = false;
 function confirmDeleteAll(){
+  if(guardBusy) return;
   var entered = $("guardPass").value;
   var typed = $("guardType").value.trim().toUpperCase();
-  if(!entered || !passwordMatches(entered)){
-    guardFail("Password khoto chhe. Data delete nahi thay.");
-    $("guardPass").value = "";
+  if(!entered){
+    guardFail("Password lakho. Data delete nahi thay.");
     $("guardPass").focus();
     return;
   }
@@ -3392,19 +3574,36 @@ function confirmDeleteAll(){
     $("guardType").focus();
     return;
   }
-  /* 1) Before Delete backup, 2) data khali, 3) backup list rese. */
-  makeBackup("Before Delete");
-  var keepBackups = db.backups;
-  db = emptyData();
-  db.backups = keepBackups;
-  closeGuard();
-  suppressDailyOnce = true;
-  var deletePersisted = persist(); suppressDailyOnce = false;
-  resetAllForms(); renderAll(); resetChallanForm();
-  goPage("backup");
-  toast(deletePersisted
-    ? "Data delete thayu. Before Delete backup Backup section ma chhe ✓"
-    : "Data aa phone par delete thayu, pan online save thayu nathi. Unlock kari check karo.");
+  /* Password fakt Supabase sign-in thi j check thay chhe — page ma
+     koi verifier/hash nathi je offline crack thai shake. */
+  guardBusy = true;
+  var btn = $("guardDeleteBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "Checking…"; }
+  $("guardPass").value = "";
+  signInOnline(entered).then(function(){
+    entered = "";
+    if(!syncState.unlocked || !$("guardModal").classList.contains("open")) return;
+    /* 1) Before Delete backup, 2) data khali, 3) backup list rese. */
+    makeBackup("Before Delete");
+    var keepBackups = db.backups;
+    db = emptyData();
+    db.backups = keepBackups;
+    closeGuard();
+    suppressDailyOnce = true;
+    var deletePersisted = persist(); suppressDailyOnce = false;
+    resetAllForms(); renderAll(); resetChallanForm();
+    goPage("backup");
+    toast(deletePersisted
+      ? "Data delete thayu. Before Delete backup Backup section ma chhe ✓"
+      : "Data aa phone par delete thayu, pan online save thayu nathi. Unlock kari check karo.");
+  }).catch(function(){
+    entered = "";
+    guardFail("Password khoto chhe, ke internet nathi. Data delete nahi thay.");
+    if($("guardModal").classList.contains("open")) $("guardPass").focus();
+  }).then(function(){
+    guardBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = "Backup + Delete"; }
+  });
 }
 $("guardModal").addEventListener("click", function(e){ if(e.target === this) closeGuard(); });
 ["guardPass","guardType"].forEach(function(id){
@@ -3421,6 +3620,8 @@ function askConfirm(title, text, cb){
   $("modalText").textContent = text;
   modalCallback = cb;
   $("modal").classList.add("open");
+  /* Default focus Cancel par — bhul thi Enter dabay to delete na thay. */
+  setTimeout(function(){ if($("modalNo")) $("modalNo").focus(); }, 50);
 }
 function closeModal(){ $("modal").classList.remove("open"); modalCallback = null; }
 $("modalYes").addEventListener("click", function(){
@@ -3429,7 +3630,10 @@ $("modalYes").addEventListener("click", function(){
 });
 $("modal").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
 document.addEventListener("keydown", function(e){
-  if(e.key === "Escape"){ closeModal(); closeGuard(); }
+  if(e.key !== "Escape") return;
+  if($("modal").classList.contains("open")) closeModal();
+  else if($("guardModal").classList.contains("open")) closeGuard();
+  else if($("paperOverlay").classList.contains("open")) closePaper();
 });
 
 /* ---------- party name combobox: type OR select ---------- */
@@ -3449,10 +3653,11 @@ function initPartyCombo(inputId){
     arrow.setAttribute("aria-expanded", "false");
   }
   function render(showAll){
-    var q = showAll ? "" : input.value.trim().toLowerCase();
+    var q = showAll ? "" : input.value.trim().toLowerCase().slice(0, 100);
+    var details = partyDetailsMap();
     var names = allPartyNames().filter(function(n){
       if(!q) return true;
-      var d = partyDetails(n);
+      var d = details[partyKey(n)] || {};
       return [n, d.site, d.phone, d.gstin].join(" ").toLowerCase().indexOf(q) !== -1;
     });
     if(!names.length){
@@ -3461,7 +3666,7 @@ function initPartyCombo(inputId){
           "Haji saved party nathi — navu naam lakho, save thase.") + '</div>';
     }else{
       list.innerHTML = names.slice(0,50).map(function(n){
-        var d = partyDetails(n);
+        var d = details[partyKey(n)] || {};
         var meta = [d.site, d.phone || d.gstin].filter(Boolean).join(" · ");
         return '<button type="button" class="party-option" role="option" data-name="' + esc(n) + '">' +
           esc(n) + (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') + '</button>';
@@ -3506,9 +3711,6 @@ function renderPage(page){
   var fn=_pageRenderers[page]; if(fn) fn();
 }
 function renderAll(){
-  $("partyNames").innerHTML = allPartyNames().map(function(n){
-    return '<option value="' + esc(n) + '">';
-  }).join("");
   /* Fakt khullu page tarat render karo; bija page idle time ma
      ek-ek kari render thase — unlock/save instant lage. Page kholo
      tyre goPage e page ne tarat render kare chhe. */
@@ -3552,97 +3754,42 @@ resetChallanForm();
 setType("issue");
 
 /* ---------- password lock ---------- */
-/* The password itself is never stored. Only a salted, repeatedly-hashed
-   verifier is kept here, so guessing from the page source is slow. */
-var LOCK_SALT = "ngpd-7f3a9c51e8b24d60a1f5c93e";
-var LOCK_ROUNDS = 12000;
-var LOCK_VERIFIER = "c360cac1891cfc80c0d98dee603838b2824fc62862adfccd76d218608a3bb77c";
-
-/*SHA256_START*/
-function sha256Hex(ascii){
-  var K = [
-    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-  ];
-  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  function rotr(x, n){ return (x >>> n) | (x << (32 - n)); }
-
-  var utf8 = unescape(encodeURIComponent(ascii));
-  var bytes = [];
-  for(var i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i) & 0xff);
-  var bitLen = bytes.length * 8;
-  bytes.push(0x80);
-  while(bytes.length % 64 !== 56) bytes.push(0);
-  var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
-  bytes.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
-  bytes.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
-
-  var w = new Array(64);
-  for(var chunk = 0; chunk < bytes.length; chunk += 64){
-    var t;
-    for(t = 0; t < 16; t++){
-      var j = chunk + t * 4;
-      w[t] = ((bytes[j] << 24) | (bytes[j+1] << 16) | (bytes[j+2] << 8) | bytes[j+3]) >>> 0;
-    }
-    for(t = 16; t < 64; t++){
-      var s0 = (rotr(w[t-15], 7) ^ rotr(w[t-15], 18) ^ (w[t-15] >>> 3)) >>> 0;
-      var s1 = (rotr(w[t-2], 17) ^ rotr(w[t-2], 19) ^ (w[t-2] >>> 10)) >>> 0;
-      w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
-    }
-    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-    for(t = 0; t < 64; t++){
-      var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
-      var ch = ((e & f) ^ (~e & g)) >>> 0;
-      var temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
-      var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
-      var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
-      var temp2 = (S0 + maj) >>> 0;
-      h = g; g = f; f = e; e = (d + temp1) >>> 0;
-      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-    }
-    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
-    H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
-    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
-    H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
-  }
-  return H.map(function(x){
-    var s = x.toString(16);
-    while(s.length < 8) s = "0" + s;
-    return s;
-  }).join("");
-}
-/*SHA256_END*/
+/* Password fakt Supabase sign-in thi check thay chhe. Aa file ma
+   password pan nathi ane teno hash/verifier pan nathi, etle page
+   source mathi offline guessing thai shake nahi. */
 
 function showLockError(msg){
   var err = $("lockError");
   err.textContent = msg;
   err.classList.add("show");
 }
-function passwordMatches(entered){
-  var h = sha256Hex(entered);
-  for(var i = 0; i < LOCK_ROUNDS; i++) h = sha256Hex(LOCK_SALT + ":" + h);
-  return h === LOCK_VERIFIER;
-}
 function unlockApp(){
   /* Unlock + Supabase session are kept in memory only: refreshing asks again. */
   syncState.unlocked = true;
+  lockFailures = 0;
   $("lockPass").value = "";
+  $("lockPass").type = "password";
+  $("lockShow").textContent = "Show";
   $("lockError").classList.remove("show");
   $("lockScreen").hidden = true;
   $("appWrap").hidden = false;
   document.body.classList.remove("locked");
   startPolling();
 }
+var lockWaiting = false;
 function lockNow(){
   if(syncState.saving){
-    toast("Save thai rahyu chhe, ek second pachhi Lock dabavo.");
-    setTimeout(function(){ if(syncState.unlocked) lockNow(); }, 1200);
+    if(!lockWaiting){
+      lockWaiting = true;
+      toast("Save thai rahyu chhe, ek second pachhi Lock dabavo.");
+      setTimeout(function(){ lockWaiting = false; if(syncState.unlocked) lockNow(); }, 1200);
+    }
+    return;
+  }
+  if(syncState.sessionExpired){
+    askConfirm("Session expired",
+      "Online save thai shake nahi. Lock karso to aa phone par nu unsaved kaam jashe. Lock karvu chhe?",
+      function(){ finishLock(); });
     return;
   }
   if(syncState.dirty){
@@ -3656,35 +3803,82 @@ function lockNow(){
   finishLock();
 }
 function finishLock(){
+  /* Session generation badlo: lock pehla chalu thayela poll/save/
+     refresh/sign-in pachhi ave to emnu result feki devase. */
+  syncState.sessionGen++;
   stopPolling();
   clearTimeout(syncState.saveTimer);
   clearTimeout(saveRetryTimer);
   syncState.unlocked = false;
+  syncState.signingIn = false;
+  syncState.sessionExpired = false;
   syncState.dirty = false;
+  syncState.saveQueued = false;
   syncState.pendingRemote = null;
   syncState.baseData = null;
-  if(syncState.accessToken){
-    fetch(SUPABASE_URL + "/auth/v1/logout", { method:"POST", headers:supabaseHeaders() }).catch(function(){});
-  }
+  syncState.polling = false;
+  var logoutHeaders = syncState.accessToken ? supabaseHeaders() : null;
   syncState.accessToken = null;
   syncState.refreshToken = null;
+  syncState.expiresAt = 0;
   syncState.knownUpdatedAt = null;
+  refreshPromise = null;
+  if(logoutHeaders){
+    fetchWithTimeout(SUPABASE_URL + "/auth/v1/logout",
+      { method:"POST", headers:logoutHeaders }, 5000).catch(function(){});
+  }
+  db = emptyData();
+  currentPaper = { kind:"", id:"" };
+  currentChallanRent = { amount:0, days:0 };
+  currentPartyDetail = "";
+  partyDetailFilter = "all";
+  editingChallanId = null; editingPartyId = null;
+  editingBillId = null; editingPayId = null;
+  stockDirty = false; billAmountManual = false;
+  modalCallback = null;
+  if(typeof saveStock !== "undefined") saveStock._confirmed = false;
+  /* DOM mathi pan badho data kadho — fakt hide nahi. Hidden page,
+     list, dropdown, form, paper, modal, toast badhu khali. */
+  _renderToken++; _renderQueue = [];
+  ["stats","dashStock","dashPending","dashRecent","challanList","stockGrid",
+   "partyList","partyDetailBody","billTotals","billList","payTotals","payList",
+   "regBody","backupList","paperBody"].forEach(function(id){
+    if($(id)) $(id).innerHTML = "";
+  });
+  document.querySelectorAll(".party-list").forEach(function(l){
+    l.innerHTML = ""; l.hidden = true;
+  });
+  document.querySelectorAll("#appWrap input, #appWrap select, #appWrap textarea")
+    .forEach(function(el){
+      if(el.tagName === "SELECT") el.selectedIndex = 0;
+      else el.value = "";
+    });
+  ["partyDetailSelect","regParty"].forEach(function(id){
+    if($(id)) $(id).innerHTML = "";
+  });
+  if($("modalTitle")) $("modalTitle").textContent = "";
+  if($("modalText")) $("modalText").textContent = "";
+  if($("toast")){ $("toast").textContent = ""; $("toast").classList.remove("show"); }
+  if($("stockWarn")){ $("stockWarn").textContent = ""; $("stockWarn").classList.remove("show"); }
+  closePaper(); closeModal(); closeGuard();
+  resetAllForms();
+  /* Badha page khali data sathe tarat render karo (idle queue nahi),
+     etle lock pachhi DOM ma juni party/challan kai j na rese. */
+  ["dashboard","challan","stock","parties","party-detail","bills","payments","register","backup"]
+    .forEach(function(pg){ renderPage(pg); });
+  _renderToken++; _renderQueue = [];
+  resetChallanForm();
+  setType("issue");
+  if($("regFrom")) $("regFrom").value = todayISO().slice(0,8) + "01";
+  if($("regTo")) $("regTo").value = todayISO();
   setSyncStatus("Locked.");
-  closePaper();
-  closeModal();
-  closeGuard();
-  if($("guardPass")) $("guardPass").value = "";
-  if($("guardType")) $("guardType").value = "";
+  goPage("dashboard");
+  $("guardPass").value = "";
+  $("guardType").value = "";
   $("lockPass").value = "";
   $("lockPass").type = "password";
   $("lockShow").textContent = "Show";
   $("lockError").classList.remove("show");
-  db = emptyData();
-  resetAllForms();
-  ["chSearch","partySearch","billSearch","paySearch"].forEach(function(id){ if($(id)) $(id).value = ""; });
-  renderAll();
-  resetChallanForm();
-  goPage("dashboard");
   $("appWrap").hidden = true;
   $("lockScreen").hidden = false;
   document.body.classList.add("locked");
@@ -3699,6 +3893,7 @@ $("lockShow").addEventListener("click", function(){
   input.focus();
 });
 var lockCooldownUntil = 0;
+var lockFailures = 0;
 $("lockForm").addEventListener("submit", function(ev){
   ev.preventDefault();
   if(syncState.signingIn || Date.now() < lockCooldownUntil) return;
@@ -3708,40 +3903,41 @@ $("lockForm").addEventListener("submit", function(ev){
     $("lockPass").focus();
     return;
   }
-  if(passwordMatches(entered)){
-    syncState.signingIn = true;
-    var btn2 = $("lockBtn");
-    btn2.disabled = true;
-    btn2.textContent = "Signing in online…";
-    signInOnline(entered).then(function(){
-      return loadOnlineData();
-    }).then(function(){
-      syncState.signingIn = false;
-      btn2.disabled = false;
-      btn2.innerHTML = 'Unlock · <span class="gu">ખોલો</span>';
-      unlockApp();
-      toast("Unlocked ✓ Same data for all members");
-    }).catch(function(err){
-      syncState.signingIn = false;
-      btn2.disabled = false;
-      btn2.innerHTML = 'Unlock · <span class="gu">ખોલો</span>';
-      syncState.accessToken = null;
-      syncState.refreshToken = null;
-      showLockError((err && err.message) ? err.message : "Online sign-in failed. Check internet and Supabase setup.");
-      $("lockPass").value = "";
-      $("lockPass").focus();
-    });
-  }else{
-    showLockError("Wrong password. Try again. · ખોટો પાસવર્ડ, ફરી પ્રયાસ કરો.");
+  syncState.signingIn = true;
+  var btn = $("lockBtn");
+  btn.disabled = true;
+  btn.textContent = "Signing in online…";
+  signInOnline(entered).then(function(){
+    entered = "";
+    return loadOnlineData();
+  }).then(function(){
+    syncState.signingIn = false;
+    btn.disabled = false;
+    btn.innerHTML = 'Unlock · <span class="gu">ખોલો</span>';
+    unlockApp();
+    toast("Unlocked ✓ Same data for all members");
+  }).catch(function(err){
+    entered = "";
+    syncState.signingIn = false;
+    syncState.accessToken = null;
+    syncState.refreshToken = null;
+    syncState.expiresAt = 0;
+    /* Varambar khota prayas par raah vadhe — guessing slow thay,
+       pan sachaa member ne pehli bhul par fakt 0.7 second. */
+    lockFailures++;
+    var delay = Math.min(700 * Math.pow(2, lockFailures - 1), 15000);
+    lockCooldownUntil = Date.now() + delay;
+    showLockError(((err && err.message) ? err.message : "Online sign-in failed. Check internet and try again.") +
+      (delay >= 2800 ? " " + Math.ceil(delay / 1000) + " second pachhi fari try karo." : ""));
     $("lockPass").value = "";
-    var btn = $("lockBtn");
-    btn.disabled = true;
-    lockCooldownUntil = Date.now() + 700;
+    $("lockPass").type = "password";
+    $("lockShow").textContent = "Show";
+    btn.innerHTML = 'Unlock · <span class="gu">ખોલો</span>';
     setTimeout(function(){
       btn.disabled = false;
       $("lockPass").focus();
-    }, 700);
-  }
+    }, delay);
+  });
 });
 (function initLock(){
   setTimeout(function(){ $("lockPass").focus(); }, 50);
