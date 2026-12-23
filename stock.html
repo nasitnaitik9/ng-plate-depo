@@ -91,6 +91,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 
 <div class="card"><h2>Saved Stock · સેવ કરેલ સ્ટોક</h2>
 <div id="list"></div></div>
+<div class="card"><h2>Backup · બેકઅપ</h2><p style="margin:0 0 12px">Data fakt aa phone/browser ma save thay chhe. Athvadiye ek var backup download kari rakho.</p><button class="btn gold" onclick="downloadBackup()">⬇️ Backup Download</button><button class="btn light" onclick="document.getElementById('restoreFile').click()">⬆️ Backup Restore</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></div>
 <button class="btn light" onclick="lockNow()">Lock</button>
 </div>
 <div id="printArea"></div><div class="toast" id="toast"></div>
@@ -168,4 +169,7 @@ function paperHTML(c){var rows=SIZES.map(function(s){
 function doPrint(c){$("printArea").innerHTML=paperHTML(c);window.print()}
 function printCurrent(){doPrint(collect())}
 function printSaved(id){var c=load().find(function(x){return x.id===id});if(c)doPrint(c)}
+
+function downloadBackup(){var data={app:"ng-stock",version:1,exportedAt:new Date().toISOString(),stock:load()};var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="ng-stock-backup-"+todayIST()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Backup download thayu ✓")}
+function restoreBackup(input){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.app!=="ng-stock"||!Array.isArray(d.stock))throw 0;if(!confirm("Restore karvathi atyar no data badlai jashe. Continue?"))return;store(d.stock);renderList();toast("Backup restore thayu ✓")}catch(e){alert("Aa file NG Stock backup nathi.")}input.value=""};r.readAsText(f)}
 </script></body></html>

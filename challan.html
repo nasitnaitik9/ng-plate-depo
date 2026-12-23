@@ -148,6 +148,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <input id="pSearch" placeholder="Search party / site / mobile" oninput="renderParties()" style="margin-bottom:12px">
 <div id="pList"></div></div>
 </div>
+<div class="card"><h2>Backup · બેકઅપ</h2><p style="margin:0 0 12px">Data fakt aa phone/browser ma save thay chhe. Athvadiye ek var backup download kari rakho.</p><button class="btn gold" onclick="downloadBackup()">⬇️ Backup Download</button><button class="btn light" onclick="document.getElementById('restoreFile').click()">⬆️ Backup Restore</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></div>
 <button class="btn light" onclick="lockNow()">Lock</button>
 </div>
 <div id="printArea"></div><div class="toast" id="toast"></div>
@@ -318,4 +319,7 @@ function selectParty(id){var p=loadParties().find(function(x){return x.id===id})
  fillParty(p);$("partyDrop").style.display="none";toast(p.name+" select thai")}
 document.addEventListener("click",function(e){var box=$("partyDrop");
  if(box&&box.style.display==="block"&&!e.target.closest(".pwrap"))box.style.display="none"});
+
+function downloadBackup(){var data={app:"ng-challan",version:1,exportedAt:new Date().toISOString(),challans:load(),parties:loadParties()};var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="ng-challan-backup-"+todayIST()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Backup download thayu ✓")}
+function restoreBackup(input){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.app!=="ng-challan"||!Array.isArray(d.challans)||!Array.isArray(d.parties))throw 0;if(!confirm("Restore karvathi atyar no data badlai jashe. Continue?"))return;store(d.challans);storeParties(d.parties);localStorage.setItem(PKEY+"-seeded","1");newChallan();renderList();renderParties();toast("Backup restore thayu ✓")}catch(e){alert("Aa file NG Challan backup nathi.")}input.value=""};r.readAsText(f)}
 </script></body></html>
