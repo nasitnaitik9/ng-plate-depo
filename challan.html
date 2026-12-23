@@ -118,6 +118,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <div class="full"><label>Vehicle No. · ગાડી નંબર</label><input id="fVehicle"></div>
 <div><label>Driver Name · ડ્રાઈવર નામ</label><input id="fDriver"></div>
 <div><label>Driver Number · ડ્રાઈવર નંબર</label><input id="fDriverNo" inputmode="tel"></div>
+<div class="full"><label>Banavnar nu naam · Made by · બનાવનાર</label><input id="fMadeBy" placeholder="Challan kone banavyu?"></div>
 </div>
 <button class="btn gold" onclick="saveChallan()">💾 Save Challan</button>
 <button class="btn" onclick="printCurrent()">🖨️ Print / PDF</button>
@@ -172,22 +173,22 @@ function collect(){var items={};SIZES.forEach(function(s,i){items[s]=qty(i)});
  return{id:editId||("c"+Date.now()),type:type,no:$("fNo").value.trim(),date:$("fDate").value,
  party:$("fParty").value.trim(),site:$("fSite").value.trim(),address:$("fAddress").value.trim(),
  hastak:$("fHastak").value.trim(),gstin:$("fGstin").value.trim(),vigat:$("fVigat").value.trim(),
- items:items,total:calcTotal(),vehicle:$("fVehicle").value.trim(),driver:$("fDriver").value.trim(),driverNo:$("fDriverNo").value.trim()}}
+ items:items,total:calcTotal(),vehicle:$("fVehicle").value.trim(),driver:$("fDriver").value.trim(),driverNo:$("fDriverNo").value.trim(),madeBy:$("fMadeBy").value.trim()}}
 function saveChallan(){var c=collect();
  if(!c.party){toast("Party name lakho");$("fParty").focus();return}
  if(c.total===0){toast("Plate qty nakho");return}
  var a=load(),i=a.findIndex(function(x){return x.id===c.id});
  if(i>=0)a[i]=c;else a.unshift(c);
- store(a);editId=c.id;upsertParty({name:c.party,site:c.site,address:c.address,hastak:c.hastak,gstin:c.gstin});renderList();renderParties();toast("Challan saved ✓")}
+ store(a);editId=c.id;if(c.madeBy)localStorage.setItem("ng-challan-madeby",c.madeBy);upsertParty({name:c.party,site:c.site,address:c.address,hastak:c.hastak,gstin:c.gstin});renderList();renderParties();toast("Challan saved ✓")}
 function newChallan(){editId=null;setType("Issue");
  ["fParty","fSite","fAddress","fHastak","fGstin","fVigat","fVehicle","fDriver","fDriverNo"].forEach(function(id){$(id).value=""});
- $("fNo").value=nextNo();$("fDate").value=todayIST();buildSizes();calcTotal();window.scrollTo({top:0,behavior:"smooth"})}
+ $("fMadeBy").value=localStorage.getItem("ng-challan-madeby")||"";$("fNo").value=nextNo();$("fDate").value=todayIST();buildSizes();calcTotal();window.scrollTo({top:0,behavior:"smooth"})}
 function openChallan(id){var c=load().find(function(x){return x.id===id});if(!c)return;
  editId=c.id;setType(c.type||"Issue");
  $("fNo").value=c.no||"";$("fDate").value=c.date||todayIST();$("fParty").value=c.party||"";
  $("fSite").value=c.site||"";$("fAddress").value=c.address||"";$("fHastak").value=c.hastak||"";
  $("fGstin").value=c.gstin||"";$("fVigat").value=c.vigat||"";$("fVehicle").value=c.vehicle||"";
- $("fDriver").value=c.driver||"";$("fDriverNo").value=c.driverNo||"";
+ $("fDriver").value=c.driver||"";$("fDriverNo").value=c.driverNo||"";$("fMadeBy").value=c.madeBy||localStorage.getItem("ng-challan-madeby")||"";
  buildSizes();SIZES.forEach(function(s,i){$("q"+i).value=(c.items&&c.items[s])||""});calcTotal();
  window.scrollTo({top:0,behavior:"smooth"})}
 function deleteChallan(id){if(!confirm("Aa challan delete karvu chhe?"))return;
@@ -197,7 +198,7 @@ function renderList(){var q=($("search").value||"").toLowerCase();
  var a=load().filter(function(c){return!q||((c.party||"")+" "+(c.no||"")+" "+(c.site||"")).toLowerCase().indexOf(q)>=0});
  $("list").innerHTML=a.length?a.map(function(c){
   return '<div class="item"><div class="t">'+esc(c.type)+" #"+esc(c.no)+" · "+esc(c.party)+'</div>'+
-  '<div class="m">'+fmtDate(c.date)+(c.site?" · "+esc(c.site):"")+" · Total "+(c.total||0)+" plates</div>"+
+  '<div class="m">'+fmtDate(c.date)+(c.site?" · "+esc(c.site):"")+" · Total "+(c.total||0)+" plates"+(c.madeBy?" · Banavnar: "+esc(c.madeBy):"")+"</div>"+
   '<div class="rowbtns"><button onclick="openChallan(\''+c.id+'\')">Open</button>'+
   '<button onclick="printSaved(\''+c.id+'\')">Print/PDF</button>'+
   '<button onclick="shareSaved(\''+c.id+'\')">WhatsApp</button>'+
@@ -218,7 +219,7 @@ function printHTML(c){
  '<div class="pgrid" style="margin-top:12px"><div><b>ગાડી નંબર:</b> '+esc(c.vehicle)+'</div>'+
  '<div><b>ડ્રાઈવર નામ:</b> '+esc(c.driver)+'</div><div><b>ડ્રાઈવર નંબર:</b> '+esc(c.driverNo)+"</div></div>"+
  '<div class="notes">નોંધ: પ્લેટો ભાડેથી આપવામાં આવી છે. પરત કરતી વખતે ચલણ સાથે લાવવું. તૂટેલી/ખોવાયેલી પ્લેટની જવાબદારી લેનારની રહેશે.</div>'+
- '<div class="sign"><div>લેનારની સહી</div><div>N. G. PLATE DEPO</div></div></div>'}
+ '<div class="sign"><div>લેનારની સહી</div><div>બનાવનાર: '+esc(c.madeBy||"")+'<br>N. G. PLATE DEPO</div></div></div>'}
 function doPrint(c){$("printArea").innerHTML=printHTML(c);setTimeout(function(){window.print()},60)}
 function printCurrent(){var c=collect();if(!c.party){toast("Party name lakho");return}saveChallan();doPrint(collect())}
 function printSaved(id){var c=load().find(function(x){return x.id===id});if(c)doPrint(c)}
@@ -226,7 +227,7 @@ function shareText(c){var lines=SIZES.filter(function(s){return c.items&&c.items
  .map(function(s){return s+" x "+c.items[s]});
  return "N. G. PLATE DEPO\n"+c.type+" Challan #"+c.no+" · "+fmtDate(c.date)+"\nParty: "+c.party+
  (c.site?"\nSite: "+c.site:"")+"\n"+lines.join("\n")+"\nTotal: "+c.total+" plates"+
- (c.vehicle?"\nVehicle: "+c.vehicle:"")}
+ (c.vehicle?"\nVehicle: "+c.vehicle:"")+(c.madeBy?"\nBanavnar: "+c.madeBy:"")}
 function shareWhatsApp(){var c=collect();if(!c.party){toast("Party name lakho");return}
  window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank")}
 function shareSaved(id){var c=load().find(function(x){return x.id===id});
