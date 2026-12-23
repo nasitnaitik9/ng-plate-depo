@@ -90,6 +90,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 </div>
 
 <div class="card"><h2>Saved Stock · સેવ કરેલ સ્ટોક</h2>
+<input id="search" placeholder="Search date / total" oninput="debounce('list',renderList)" style="margin-bottom:12px">
 <div id="list"></div></div>
 <div class="card"><h2>Backup · બેકઅપ</h2><p style="margin:0 0 12px">Data online save thay chhe — badha members ne same dekhay. <span id="syncStatus"></span> Athvadiye ek var backup download kari rakho.</p><button class="btn gold" onclick="downloadBackup()">⬇️ Backup Download</button><button class="btn light" onclick="document.getElementById('restoreFile').click()">⬆️ Backup Restore</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></div>
 <button class="btn light" onclick="lockNow()">Lock</button>
@@ -101,8 +102,16 @@ var PREFILL={"2 x 3":3248,"21 x 3":88,"18 x 3":424,"15 x 3":78,"12 x 3":1080,"9 
 var KEY="ng-stock-only-v1", editId=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-function store(a){localStorage.setItem(KEY,JSON.stringify(a));queueSync()}
+var _rawCache={},_dataCache={},_searchCache=new WeakMap(),_debTimers={};
+function debounce(key,fn){clearTimeout(_debTimers[key]);_debTimers[key]=setTimeout(fn,150)}
+function searchText(rec,kind,fields){var c=_searchCache.get(rec);if(!c){c={};_searchCache.set(rec,c)}
+ if(c[kind]==null)c[kind]=fields.map(function(v){return v==null?"":String(v)}).join(" ").toLowerCase();return c[kind]}
+function moreNote(total){return total>50?'<div class="empty">Haji '+(total-50)+' more chhe — upar search ma lakho etle jaldi malse.</div>':""}
+function loadCached(key){var raw=localStorage.getItem(key);if(raw===_rawCache[key]&&_dataCache[key])return _dataCache[key];
+ var d;try{d=JSON.parse(raw)||[]}catch(e){d=[]}_rawCache[key]=raw;_dataCache[key]=d;return d}
+function storeCached(key,a){var raw=JSON.stringify(a);localStorage.setItem(key,raw);_rawCache[key]=raw;_dataCache[key]=a;_searchCache=new WeakMap()}
+function load(){return loadCached(KEY)}
+function store(a){storeCached(KEY,a);queueSync()}
 function todayIST(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2200)}
 
@@ -349,13 +358,14 @@ function openStock(id){var c=load().find(function(x){return x.id===id});if(!c)re
 function deleteStock(id){if(!confirm("Aa date nu stock delete karvu chhe?"))return;
  store(load().filter(function(x){return x.id!==id}));renderList();toast("Deleted")}
 function fmtDate(d){if(!d)return"";var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
-function renderList(){var a=load();
- $("list").innerHTML=a.length?a.map(function(c){
+function renderList(){var q=($("search")?$("search").value||"":"").trim().toLowerCase();
+ var a=load().filter(function(c){return!q||searchText(c,"s",[c.date,fmtDate(c.date),c.total]).indexOf(q)>=0});
+ $("list").innerHTML=a.length?a.slice(0,50).map(function(c){
   return '<div class="item"><div class="t">'+fmtDate(c.date)+' · Total '+(c.total||0)+' plates</div>'+
   '<div class="rowbtns" style="grid-template-columns:1fr 1fr 1fr"><button onclick="openStock(\''+c.id+'\')">Open</button>'+
   '<button onclick="printSaved(\''+c.id+'\')">Print/PDF</button>'+
-  '<button class="del" onclick="deleteStock(\''+c.id+'\')">Delete</button></div></div>'}).join("")
- :'<div class="empty">Haji stock save nathi karyu</div>'}
+  '<button class="del" onclick="deleteStock(\''+c.id+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
+ :'<div class="empty">'+(q?"Kai malyu nahi.":"Haji stock save nathi karyu")+'</div>'}
 function stockText(c){var lines=["*N. G. PLATE DEPO — Plate Stock*","Date: "+fmtDate(c.date),""];
  SIZES.forEach(function(s){lines.push(s+" : "+((c.items&&c.items[s])||0))});
  lines.push("","*Total : "+c.total+"*");return lines.join("\n")}

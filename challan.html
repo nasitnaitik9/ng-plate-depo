@@ -104,7 +104,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <div class="grid">
 <div><label>Challan No. · ચલણ નંબર</label><input id="fNo" inputmode="numeric"></div>
 <div><label>Date · તારીખ</label><input id="fDate" type="date"></div>
-<div class="full"><label>Party Name · નામ</label><div class="pwrap"><input id="fParty" placeholder="Party nu naam lakho ke select karo" autocomplete="off" oninput="partyDrop()" onfocus="partyDrop()"><button type="button" class="parrow" onclick="togglePartyDrop(event)" aria-label="Saved parties">▾</button><div id="partyDrop" class="pdrop"></div></div></div>
+<div class="full"><label>Party Name · નામ</label><div class="pwrap"><input id="fParty" placeholder="Party nu naam lakho ke select karo" autocomplete="off" oninput="debounce('pdrop',partyDrop)" onfocus="partyDrop()"><button type="button" class="parrow" onclick="togglePartyDrop(event)" aria-label="Saved parties">▾</button><div id="partyDrop" class="pdrop"></div></div></div>
 <div class="full"><label>Site · સાઈટ</label><input id="fSite" placeholder="Site"></div>
 <div class="full"><label>Address · એડ્રેસ</label><input id="fAddress" placeholder="Address"></div>
 <div><label>Hastak · હસ્તક</label><input id="fHastak"></div>
@@ -130,7 +130,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 </div>
 
 <div class="card"><h2>Saved Challans · સેવ કરેલા ચલણ</h2>
-<input id="search" placeholder="Search party / number / site" oninput="renderList()" style="margin-bottom:12px">
+<input id="search" placeholder="Search party / number / site" oninput="debounce('list',renderList)" style="margin-bottom:12px">
 <div id="list"></div></div>
 </div>
 <div id="tabParty" style="display:none">
@@ -145,7 +145,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <button class="btn light" onclick="clearPartyForm()">+ New Party</button>
 </div>
 <div class="card"><h2>Saved Parties · સેવ કરેલી પાર્ટી</h2>
-<input id="pSearch" placeholder="Search party / site / mobile" oninput="renderParties()" style="margin-bottom:12px">
+<input id="pSearch" placeholder="Search party / site / mobile" oninput="debounce('plist',renderParties)" style="margin-bottom:12px">
 <div id="pList"></div></div>
 </div>
 <div class="card"><h2>Backup · બેકઅપ</h2><p style="margin:0 0 12px">Data online save thay chhe — badha members ne same dekhay. <span id="syncStatus"></span> Athvadiye ek var backup download kari rakho.</p><button class="btn gold" onclick="downloadBackup()">⬇️ Backup Download</button><button class="btn light" onclick="document.getElementById('restoreFile').click()">⬆️ Backup Restore</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></div>
@@ -157,8 +157,16 @@ var SIZES=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","
 var KEY="ng-challan-only-v1", PKEY="ng-challan-parties-v1", type="Issue", editId=null, editPartyId=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-function store(a){localStorage.setItem(KEY,JSON.stringify(a));queueSync()}
+var _rawCache={},_dataCache={},_searchCache=new WeakMap(),_debTimers={};
+function debounce(key,fn){clearTimeout(_debTimers[key]);_debTimers[key]=setTimeout(fn,150)}
+function searchText(rec,kind,fields){var c=_searchCache.get(rec);if(!c){c={};_searchCache.set(rec,c)}
+ if(c[kind]==null)c[kind]=fields.map(function(v){return v==null?"":String(v)}).join(" ").toLowerCase();return c[kind]}
+function moreNote(total){return total>50?'<div class="empty">Haji '+(total-50)+' more chhe — upar search ma lakho etle jaldi malse.</div>':""}
+function loadCached(key){var raw=localStorage.getItem(key);if(raw===_rawCache[key]&&_dataCache[key])return _dataCache[key];
+ var d;try{d=JSON.parse(raw)||[]}catch(e){d=[]}_rawCache[key]=raw;_dataCache[key]=d;return d}
+function storeCached(key,a){var raw=JSON.stringify(a);localStorage.setItem(key,raw);_rawCache[key]=raw;_dataCache[key]=a;_searchCache=new WeakMap()}
+function load(){return loadCached(KEY)}
+function store(a){storeCached(KEY,a);queueSync()}
 function todayIST(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function nextNo(){var a=load(),m=0;a.forEach(function(c){var n=parseInt(c.no,10);if(n>m)m=n});return m+1}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2200)}
@@ -425,15 +433,15 @@ function openChallan(id){var c=load().find(function(x){return x.id===id});if(!c)
 function deleteChallan(id){if(!confirm("Aa challan delete karvu chhe?"))return;
  store(load().filter(function(x){return x.id!==id}));if(editId===id)newChallan();renderList();toast("Deleted")}
 function fmtDate(d){if(!d)return"";var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
-function renderList(){var q=($("search").value||"").toLowerCase();
- var a=load().filter(function(c){return!q||((c.party||"")+" "+(c.no||"")+" "+(c.site||"")).toLowerCase().indexOf(q)>=0});
- $("list").innerHTML=a.length?a.map(function(c){
+function renderList(){var q=($("search").value||"").trim().toLowerCase();
+ var a=load().filter(function(c){return!q||searchText(c,"c",[c.party,c.no,c.site]).indexOf(q)>=0});
+ $("list").innerHTML=a.length?a.slice(0,50).map(function(c){
   return '<div class="item"><div class="t">'+esc(c.type)+" #"+esc(c.no)+" · "+esc(c.party)+'</div>'+
   '<div class="m">'+fmtDate(c.date)+(c.site?" · "+esc(c.site):"")+" · Total "+(c.total||0)+" plates"+(c.madeBy?" · Banavnar: "+esc(c.madeBy):"")+"</div>"+
   '<div class="rowbtns"><button onclick="openChallan(\''+c.id+'\')">Open</button>'+
   '<button onclick="printSaved(\''+c.id+'\')">Print/PDF</button>'+
   '<button onclick="shareSaved(\''+c.id+'\')">WhatsApp</button>'+
-  '<button class="del" onclick="deleteChallan(\''+c.id+'\')">Delete</button></div></div>'}).join("")
+  '<button class="del" onclick="deleteChallan(\''+c.id+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi challan save nathi.</div>'}
 function printHTML(c){
  var rows=SIZES.map(function(s){var q=(c.items&&c.items[s])||0;
@@ -465,8 +473,8 @@ function shareSaved(id){var c=load().find(function(x){return x.id===id});
  if(c)window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank")}
 
 /* ---------- party section ---------- */
-function loadParties(){try{return JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){return[]}}
-function storeParties(a){localStorage.setItem(PKEY,JSON.stringify(a));queueSync()}
+function loadParties(){return loadCached(PKEY)}
+function storeParties(a){storeCached(PKEY,a);queueSync()}
 function normName(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
 function seedParties(){if(localStorage.getItem(PKEY+"-seeded"))return;localStorage.setItem(PKEY+"-seeded","1");
  var seen={};load().forEach(function(c){if(c.party&&!seen[normName(c.party)]){seen[normName(c.party)]=1;
@@ -507,23 +515,23 @@ function fillParty(p){$("fParty").value=p.name||"";$("fSite").value=p.site||"";
 function useParty(id){var p=loadParties().find(function(x){return x.id===id});if(!p)return;
  showTab("challan");newChallan();fillParty(p);toast(p.name+" select thai")}
 function renderParties(){var el=$("pList");if(!el)return;
- var q=($("pSearch").value||"").toLowerCase();
- var a=loadParties().filter(function(p){return!q||((p.name||"")+" "+(p.site||"")+" "+(p.gstin||"")+" "+(p.hastak||"")).toLowerCase().indexOf(q)>=0});
- el.innerHTML=a.length?a.map(function(p){
+ var q=($("pSearch").value||"").trim().toLowerCase();
+ var a=loadParties().filter(function(p){return!q||searchText(p,"p",[p.name,p.site,p.gstin,p.hastak]).indexOf(q)>=0});
+ el.innerHTML=a.length?a.slice(0,50).map(function(p){
   var sub=[p.site,p.hastak,p.gstin].filter(Boolean).join(" · ");
   return '<div class="item"><div class="t">'+esc(p.name)+'</div>'+(sub?'<div class="m">'+esc(sub)+'</div>':"")+
   (p.address?'<div class="m">'+esc(p.address)+'</div>':"")+
   '<div class="rowbtns3"><button class="use" onclick="useParty(\''+p.id+'\')">Challan Banavo</button>'+
   '<button onclick="editParty(\''+p.id+'\')">Edit</button>'+
-  '<button class="del" onclick="deleteParty(\''+p.id+'\')">Delete</button></div></div>'}).join("")
+  '<button class="del" onclick="deleteParty(\''+p.id+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi party save nathi. Upar navi party add karo.</div>'}
 /* party select-or-type in challan form */
 function partyDrop(){var box=$("partyDrop"),q=normName($("fParty").value);
- var a=loadParties().filter(function(p){return!q||normName(p.name).indexOf(q)>=0||(p.site||"").toLowerCase().indexOf(q)>=0});
- box.innerHTML=a.length?a.map(function(p){
+ var a=loadParties().filter(function(p){return!q||searchText(p,"pd",[p.name,p.site]).indexOf(q)>=0});
+ box.innerHTML=a.length?a.slice(0,50).map(function(p){
   var sub=[p.site,p.gstin].filter(Boolean).join(" · ");
   return '<div class="opt" onclick="selectParty(\''+p.id+'\')"><div class="n">'+esc(p.name)+'</div>'+
-  (sub?'<div class="d">'+esc(sub)+'</div>':"")+'</div>'}).join("")
+  (sub?'<div class="d">'+esc(sub)+'</div>':"")+'</div>'}).join("")+(a.length>50?'<div class="hint">Haji '+(a.length-50)+' more — naam lakho</div>':"")
   :'<div class="hint">Navi party chhe — naam lakho, challan save karta party pan save thai jashe.</div>';
  box.style.display="block"}
 function togglePartyDrop(e){e.stopPropagation();var box=$("partyDrop");
