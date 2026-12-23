@@ -68,7 +68,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 @media print{
  @page{size:A4;margin:10mm}
  body{background:#fff}
- .wrap,.toast{display:none!important}
+ .wrap,.toast,.lock{display:none!important}
  #printArea{display:block;color:#000}
  .paper{border:2px solid #1b2a6b;border-radius:8px;padding:16px;break-inside:avoid}
  .phead{display:flex;gap:14px;align-items:center;border-bottom:2px solid #1b2a6b;padding-bottom:10px}
@@ -158,35 +158,58 @@ var SIZES=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","
 var KEY="ng-challan-only-v1", PKEY="ng-challan-parties-v1", type="Issue", editId=null, editPartyId=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function jsq(v){return esc(String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'"))}
+function num(v){var n=parseInt(v,10);return isNaN(n)||n<0?0:n}
+function totalOf(c){if(c&&c.items){var t=0;SIZES.forEach(function(s){t+=num(c.items[s])});return t}return num(c&&c.total)}
+function uid(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 var _rawCache={},_dataCache={},_searchCache=new WeakMap(),_debTimers={};
 function debounce(key,fn){clearTimeout(_debTimers[key]);_debTimers[key]=setTimeout(fn,150)}
 function searchText(rec,kind,fields){var c=_searchCache.get(rec);if(!c){c={};_searchCache.set(rec,c)}
  if(c[kind]==null)c[kind]=fields.map(function(v){return v==null?"":String(v)}).join(" ").toLowerCase();return c[kind]}
 function moreNote(total){return total>50?'<div class="empty">Haji '+(total-50)+' more chhe — upar search ma lakho etle jaldi malse.</div>':""}
-function loadCached(key){var raw=localStorage.getItem(key);if(raw===_rawCache[key]&&_dataCache[key])return _dataCache[key];
- var d;try{d=JSON.parse(raw)||[]}catch(e){d=[]}_rawCache[key]=raw;_dataCache[key]=d;return d}
-function storeCached(key,a){var raw=JSON.stringify(a);localStorage.setItem(key,raw);_rawCache[key]=raw;_dataCache[key]=a;_searchCache=new WeakMap()}
+function loadCached(key){var raw=null;try{raw=localStorage.getItem(key)}catch(e){}
+ if(raw===_rawCache[key]&&_dataCache[key])return _dataCache[key];
+ var d;try{d=JSON.parse(raw)}catch(e){d=null}if(!Array.isArray(d))d=[];
+ d=d.filter(function(x){return x&&typeof x==="object"&&!Array.isArray(x)});
+ _rawCache[key]=raw;_dataCache[key]=d;return d}
+function storeCached(key,a){var raw=JSON.stringify(a);_rawCache[key]=raw;_dataCache[key]=a;_searchCache=new WeakMap();
+ try{localStorage.setItem(key,raw)}catch(e){toast("Phone storage full chhe. Backup download kari rakho.")}}
 function load(){return loadCached(KEY)}
 function store(a){storeCached(KEY,a);queueSync()}
-function todayIST(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function todayIST(){var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o={};
+ parts.forEach(function(x){o[x.type]=x.value});return o.year+"-"+o.month+"-"+o.day}
 function nextNo(){var a=load(),m=0;a.forEach(function(c){var n=parseInt(c.no,10);if(n>m)m=n});return m+1}
-function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2200)}
+var _toastTimer=null;
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);
+ _toastTimer=setTimeout(function(){t.style.display="none"},2200)}
 /* lock */
 
 /* ---------- Online sync (Supabase, same project as main software) ---------- */
 var SUPABASE_URL="https://szreaxwwbslcftntdont.supabase.co";
 var SUPABASE_PUBLISHABLE_KEY="sb_publishable_F80JuDemePKuoCFEVAI_eA_AdrOSdoJ";
 var MEMBER_EMAIL="ngmembers@ngplatedepo.local";
-var sync={token:null,refresh:null,expiresAt:0,known:null,base:null,dirty:false,saving:false,queued:false,pollTimer:null,retryTimer:null,pushTimer:null};
+var sync={token:null,refresh:null,expiresAt:0,known:null,base:null,dirty:false,saving:false,queued:false,pollTimer:null,retryTimer:null,pushTimer:null,forceReplace:false};
 function clone(o){return JSON.parse(JSON.stringify(o))}
+function canon(o){if(Array.isArray(o))return"["+o.map(canon).join(",")+"]";
+ if(o&&typeof o==="object")return"{"+Object.keys(o).sort().map(function(k){
+  return JSON.stringify(k)+":"+canon(o[k])}).join(",")+"}";
+ return JSON.stringify(o)}
 function setSyncStatus(m){var e=$("syncStatus");if(e)e.textContent=m}
-function sbHeaders(extra){var h={"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"};
- if(sync.token)h["Authorization"]="Bearer "+sync.token;
- if(extra)for(var k in extra)h[k]=extra[k];return h}
+function sbHeaders(extra){var h={};
+ if(extra)for(var k in extra)h[k]=extra[k];
+ h["apikey"]=SUPABASE_PUBLISHABLE_KEY;h["Content-Type"]="application/json";
+ if(sync.token)h["Authorization"]="Bearer "+sync.token;else delete h["Authorization"];
+ return h}
+function timedFetch(url,options){
+ if(typeof AbortController==="undefined")return fetch(url,options);
+ var ctl=new AbortController();options=options||{};options.signal=ctl.signal;
+ var timer=setTimeout(function(){ctl.abort()},20000);
+ return fetch(url,options).then(function(r){clearTimeout(timer);return r},
+  function(e){clearTimeout(timer);throw e})}
 function signInOnline(pw){
- return fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:sbHeaders(),
+ return timedFetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:sbHeaders(),
   body:JSON.stringify({email:MEMBER_EMAIL,password:pw+pw})}).then(function(res){
-  return res.text().then(function(t){if(!res.ok)throw new Error("auth");
+  return res.text().then(function(t){if(!res.ok)throw new Error(res.status===400||res.status===401?"auth":"online");
    var j=JSON.parse(t);if(!j.access_token)throw new Error("auth");
    sync.token=j.access_token;sync.refresh=j.refresh_token||null;
    sync.expiresAt=Date.now()+((j.expires_in||3600)*1000);return j})})}
@@ -194,7 +217,7 @@ var refreshPromise=null;
 function refreshToken(){
  if(refreshPromise)return refreshPromise;
  if(!sync.refresh)return Promise.reject(new Error("session"));
- refreshPromise=fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:sbHeaders(),
+ refreshPromise=timedFetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:sbHeaders(),
   body:JSON.stringify({refresh_token:sync.refresh})}).then(function(res){
   return res.text().then(function(t){refreshPromise=null;if(!res.ok)throw new Error("session");
    var j=JSON.parse(t);sync.token=j.access_token;if(j.refresh_token)sync.refresh=j.refresh_token;
@@ -204,7 +227,7 @@ function refreshToken(){
 function restFetch(path,options,retried){
  options=options||{};
  var go=function(){options.headers=sbHeaders(options.headers||{});
-  return fetch(SUPABASE_URL+path,options)};
+  return timedFetch(SUPABASE_URL+path,options)};
  var p=(sync.token&&Date.now()<sync.expiresAt-60000)?go():refreshToken().then(go);
  return p.then(function(res){
   if(res.status===401&&!retried)return refreshToken().then(function(){return restFetch(path,options,true)});
@@ -231,11 +254,11 @@ function patchRow(data,known){
    latest remote, so another member's work is not overwritten. */
 function mergeRecords(base,local,remote,keyFn,preferRemote){
  base=base||[];local=local||[];remote=remote||[];
- var bm={},lm={},rm={},out=[],seen={};
+ var bm=Object.create(null),lm=Object.create(null),rm=Object.create(null),out=[],seen=Object.create(null);
  base.forEach(function(x){bm[keyFn(x)]=x});
  local.forEach(function(x){lm[keyFn(x)]=x});
  remote.forEach(function(x){rm[keyFn(x)]=x});
- function eq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+ function eq(a,b){return canon(a)===canon(b)}
  function pick(k){
   var b=bm[k],l=lm[k],r=rm[k];
   if(l&&r){
@@ -283,22 +306,36 @@ function loadRemote(){
       remote wins on conflicts so other members' data is safe. */
    var m2=mergeData(emptyData(),local,remote,true);
    localStorage.setItem(MIGRATED_KEY,"1");
-   if(JSON.stringify(m2)!==JSON.stringify(remote)){
+   if(canon(m2)!==canon(remote)){
     setLocalData(m2);sync.base=remote;persistBase();setDirty(true);
     return pushSync(true).then(function(){return row})}
    applyData(remote,false);setDirty(false);return row}
   applyData(remote,false);setDirty(false);return row})}
 function queueSync(){
+ setDirty(true);
  if(!sync.token)return;
- setDirty(true);setSyncStatus("Online save thay chhe…");
+ setSyncStatus("Online save thay chhe…");
  clearTimeout(sync.pushTimer);
  sync.pushTimer=setTimeout(function(){pushSync(false)},400)}
+function sessionExpired(){
+ if(!unlocked)return;
+ lockNow();
+ var e=$("pwErr");e.textContent="Session puru thai gayu. Password fari nakhi unlock karo.";
+ e.style.display="block"}
 function pushSync(immediate){
  if(!sync.token)return Promise.resolve(false);
  if(sync.saving){sync.queued=true;return Promise.resolve(false)}
  sync.saving=true;
+ var baseAtStart=sync.base?clone(sync.base):null;
+ var localAtStart=clone(getLocalData());
+ var force=sync.forceReplace;
  return fetchRow().then(function(row){
   if(!row)return createRow(getLocalData());
+  if(force)return patchRow(getLocalData(),row.updated_at).then(function(saved){
+   if(saved)return saved;
+   return fetchRow().then(function(row2){
+    return patchRow(getLocalData(),row2.updated_at).then(function(saved2){
+     if(!saved2)throw new Error("conflict");return saved2})})});
   var remote=normalizeData(row.data);
   var merged=mergeData(sync.base||remote,getLocalData(),remote,false);
   return patchRow(merged,row.updated_at).then(function(saved){
@@ -312,12 +349,22 @@ function pushSync(immediate){
  }).then(function(saved){
   sync.saving=false;sync.known=saved.updated_at;
   var data=normalizeData(saved.data);
-  var changed=JSON.stringify(data)!==JSON.stringify(getLocalData());
+  var current=getLocalData();
+  /* Edits made while this push was in flight must not be overwritten
+     by the saved snapshot: re-merge them on top and push again. */
+  var mergedNow=canon(current)===canon(localAtStart)?data
+   :(force?current:mergeData(baseAtStart||localAtStart,current,data,false));
+  if(canon(mergedNow)!==canon(data)){
+   setLocalData(mergedNow);sync.base=clone(data);persistBase();setDirty(true);
+   renderAll();sync.queued=false;return pushSync(false)}
+  sync.forceReplace=false;
+  var changed=canon(data)!==canon(current);
   applyData(data,changed);setDirty(false);
   if(sync.queued){sync.queued=false;return pushSync(false)}
   return true;
  }).catch(function(e){
   sync.saving=false;sync.queued=false;setDirty(true);
+  if(e&&e.message==="session"){if(unlocked){sessionExpired();return false}throw e}
   setSyncStatus("Online save nahi thayu. Internet check karo, automatic fari try thase.");
   toast("Online save failed. Internet ave etle automatic save thase.");
   clearTimeout(sync.retryTimer);
@@ -328,8 +375,8 @@ function isEditing(){
  return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=="pw"&&a.id!=="search"&&a.id!=="pSearch")}
 function pollSync(){
  if(!unlocked||!sync.token||sync.saving||sync.dirty||sync.polling)return;
- sync.polling=true;
  if(document.visibilityState==="hidden")return;
+ sync.polling=true;
  restFetch("/rest/v1/app_state?id=eq."+ROW_ID+"&select=updated_at",{method:"GET"})
  .then(function(res){return res.text().then(function(t){
   if(!res.ok)throw new Error("poll");
@@ -343,7 +390,8 @@ function pollSync(){
   if(isEditing()){setSyncStatus("Bija member e data update karyu. Typing puru karo etle load thase.");return}
   sync.known=row.updated_at;applyData(normalizeData(row.data),true);
   toast("Bija member e update karyu ✓")})
- .catch(function(){setSyncStatus("Online check nahi thayu. Internet check karo.")}).then(function(){sync.polling=false},function(){sync.polling=false})}
+ .catch(function(e){if(e&&e.message==="session")sessionExpired();
+  else setSyncStatus("Online check nahi thayu. Internet check karo.")}).then(function(){sync.polling=false},function(){sync.polling=false})}
 function startPoll(){stopPoll();sync.pollTimer=setInterval(pollSync,15000)}
 function stopPoll(){if(sync.pollTimer)clearInterval(sync.pollTimer);sync.pollTimer=null}
 document.addEventListener("focusout",function(){setTimeout(pollSync,400)});
@@ -351,56 +399,75 @@ document.addEventListener("focusout",function(){setTimeout(pollSync,400)});
 var ROW_ID=2;
 var BASE_KEY=KEY+"-base",DIRTY_KEY=KEY+"-dirty",MIGRATED_KEY=KEY+"-online-v1";
 function emptyData(){return{challans:[],parties:[]}}
-function normalizeData(d){d=d||{};return{challans:Array.isArray(d.challans)?d.challans:[],
- parties:Array.isArray(d.parties)?d.parties:[]}}
+function normalizeData(d){d=d||{};
+ function rows(a,prefix){return (Array.isArray(a)?a:[])
+  .filter(function(x){return x&&typeof x==="object"&&!Array.isArray(x)})
+  .map(function(x,i){if(!x.id)x.id=prefix+"legacy-"+i+"-"+(x.no||normName(x.name)||"");return x})}
+ return{challans:rows(d.challans,"c-"),parties:rows(d.parties,"p-")}}
 function getLocalData(){return{challans:load(),parties:loadParties()}}
 function setLocalData(d){d=normalizeData(d);
- localStorage.setItem(KEY,JSON.stringify(d.challans));
- localStorage.setItem(PKEY,JSON.stringify(d.parties));
- localStorage.setItem(PKEY+"-seeded","1")}
+ storeCached(KEY,d.challans);storeCached(PKEY,d.parties);
+ try{localStorage.setItem(PKEY+"-seeded","1")}catch(e){}}
 function mergeData(base,local,remote,preferRemote){
  base=normalizeData(base);local=normalizeData(local);remote=normalizeData(remote);
  var parties=mergeRecords(base.parties,local.parties,remote.parties,
   function(p){return p.id||normName(p.name)},preferRemote);
  /* Same party added by two members: keep one, fill blank fields. */
- var byName={},dedup=[];
+ var byName=Object.create(null),dedup=[];
  parties.forEach(function(p){var k=normName(p.name);
   if(byName[k]){["site","address","hastak","gstin"].forEach(function(f){
    if(!byName[k][f]&&p[f])byName[k][f]=p[f]})}
   else{byName[k]=p;dedup.push(p)}});
  return{challans:mergeRecords(base.challans,local.challans,remote.challans,
   function(c){return c.id},preferRemote),parties:dedup}}
-function renderAll(){renderList();if($("tabParty").style.display!=="none")renderParties();
- if(!editId)$("fNo").value=nextNo()}
+var autoNo=null;
+function renderAll(){$("partyDrop").style.display="none";renderList();if($("tabParty").style.display!=="none")renderParties();
+ if(!editId&&(!$("fNo").value||String($("fNo").value)===String(autoNo))){autoNo=nextNo();$("fNo").value=autoNo}}
 
-var pwFails=0,pwWaitUntil=0,pwTimer=null,unlocked=false,appStarted=false,hiddenAt=0;
+var pwFails=0,pwWaitUntil=0,pwTimer=null,unlocked=false,appStarted=false,hiddenAt=0,unlocking=false;
+var LOCKWAIT_KEY=KEY+"-lockwait";
+function saveLockWait(){try{localStorage.setItem(LOCKWAIT_KEY,JSON.stringify({fails:pwFails,until:pwWaitUntil}))}catch(e){}}
+function clearLockWait(){pwFails=0;pwWaitUntil=0;try{localStorage.removeItem(LOCKWAIT_KEY)}catch(e){}}
+function startPwWait(){var e=$("pwErr");
+ $("pw").disabled=true;$("unlockBtn").disabled=true;
+ clearInterval(pwTimer);pwTimer=setInterval(function(){var sec=Math.ceil((pwWaitUntil-Date.now())/1000);
+  if(sec<=0){clearInterval(pwTimer);clearLockWait();$("pw").disabled=false;$("unlockBtn").disabled=false;e.style.display="none";$("pw").focus()}
+  else e.textContent="Bau try thai gaya. "+sec+" second raah juo."},250);
+ e.textContent="Bau try thai gaya. "+Math.ceil((pwWaitUntil-Date.now())/1000)+" second raah juo.";
+ e.style.display="block"}
+(function restoreLockWait(){try{var w=JSON.parse(localStorage.getItem(LOCKWAIT_KEY));
+ if(w&&w.until>Date.now()){pwFails=w.fails||3;pwWaitUntil=w.until;startPwWait()}
+ else if(w&&w.fails)pwFails=w.fails}catch(e){}})();
 function pwFail(){pwFails++;$("pw").value="";var e=$("pwErr"),c=$("lockCard");
  e.textContent="Wrong password";e.style.display="block";
  c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
- if(pwFails>=3){pwWaitUntil=Date.now()+30000;$("pw").disabled=true;$("unlockBtn").disabled=true;
-  clearInterval(pwTimer);pwTimer=setInterval(function(){var s=Math.ceil((pwWaitUntil-Date.now())/1000);
-   if(s<=0){clearInterval(pwTimer);pwFails=0;$("pw").disabled=false;$("unlockBtn").disabled=false;e.style.display="none";$("pw").focus()}
-   else e.textContent="Bau try thai gaya. "+s+" second raah juo."},250);
-  e.textContent="Bau try thai gaya. 30 second raah juo."}
+ saveLockWait();
+ if(pwFails>=3){pwWaitUntil=Date.now()+30000;saveLockWait();startPwWait()}
  else $("pw").focus()}
-function unlock(){if(unlocked||Date.now()<pwWaitUntil)return;
+function unlock(){if(unlocked||unlocking||Date.now()<pwWaitUntil)return;
  var pw=$("pw").value;if(!pw)return;
+ unlocking=true;
  var btn=$("unlockBtn");btn.disabled=true;btn.textContent="Checking…";
  signInOnline(pw).then(function(){
   return loadRemote();
  }).then(function(){
-  unlocked=true;pwFails=0;$("pw").value="";$("pwErr").style.display="none";
+  unlocked=true;unlocking=false;clearLockWait();$("pw").value="";$("pwErr").style.display="none";
   btn.disabled=false;btn.textContent="Unlock";showApp();startPoll();toast("Online member login ✓");
  }).catch(function(err){
+  unlocking=false;
   btn.disabled=false;btn.textContent="Unlock";
   if(err&&err.message==="auth"){pwFail()}
   else{sync.token=null;sync.refresh=null;
    var e=$("pwErr");e.textContent="Online data load nahi thayu. Internet check kari fari try karo.";
    e.style.display="block";$("pw").value="";$("pw").focus()}})}
 function lockNow(){unlocked=false;hiddenAt=0;stopPoll();
+ clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);sync.forceReplace=false;
  sync.token=null;sync.refresh=null;sync.known=null;
  $("app").style.display="none";$("lock").style.display="flex";$("pw").value="";$("pwErr").style.display="none";setTimeout(function(){$("pw").focus()},50)}
-function showApp(){$("lock").style.display="none";$("app").style.display="block";if(!appStarted){appStarted=true;seedParties();newChallan();renderList();renderParties()}}
+function showApp(){$("lock").style.display="none";$("app").style.display="block";
+ if(!appStarted){appStarted=true;seedParties();newChallan();renderList();renderParties()}
+ else{if(editId&&!load().some(function(x){return x.id===editId}))editId=null;
+  renderList();renderParties()}}
 document.addEventListener("visibilitychange",function(){
  if(document.hidden){if(unlocked)hiddenAt=Date.now()}
  else{if(unlocked&&hiddenAt&&Date.now()-hiddenAt>120000)lockNow();hiddenAt=0}});
@@ -411,19 +478,22 @@ function buildSizes(){$("sizeRows").innerHTML=SIZES.map(function(s,i){
 function qty(i){var v=parseInt($("q"+i).value,10);return isNaN(v)||v<0?0:v}
 function calcTotal(){var t=0;for(var i=0;i<SIZES.length;i++)t+=qty(i);$("totalQty").textContent=t;return t}
 function collect(){var items={};SIZES.forEach(function(s,i){items[s]=qty(i)});
- return{id:editId||("c"+Date.now()),type:type,no:$("fNo").value.trim(),date:$("fDate").value,
+ return{id:editId||uid("c"),type:type,no:$("fNo").value.trim(),date:$("fDate").value,
  party:$("fParty").value.trim(),site:$("fSite").value.trim(),address:$("fAddress").value.trim(),
  hastak:$("fHastak").value.trim(),gstin:$("fGstin").value.trim(),vigat:$("fVigat").value.trim(),
  items:items,total:calcTotal(),vehicle:$("fVehicle").value.trim(),driver:$("fDriver").value.trim(),driverNo:$("fDriverNo").value.trim(),madeBy:$("fMadeBy").value.trim()}}
 function saveChallan(){var c=collect();
- if(!c.party){toast("Party name lakho");$("fParty").focus();return}
- if(c.total===0){toast("Plate qty nakho");return}
+ if(!c.party){toast("Party name lakho");$("fParty").focus();return false}
+ if(c.total===0){toast("Plate qty nakho");return false}
  var a=load(),i=a.findIndex(function(x){return x.id===c.id});
  if(i>=0)a[i]=c;else a.unshift(c);
- store(a);editId=c.id;if(c.madeBy)localStorage.setItem("ng-challan-madeby",c.madeBy);upsertParty({name:c.party,site:c.site,address:c.address,hastak:c.hastak,gstin:c.gstin});renderList();renderParties();toast("Challan saved ✓")}
+ store(a);editId=c.id;
+ try{if(c.madeBy)localStorage.setItem("ng-challan-madeby",c.madeBy);else localStorage.removeItem("ng-challan-madeby")}catch(e){}
+ upsertParty({name:c.party,site:c.site,address:c.address,hastak:c.hastak,gstin:c.gstin});
+ renderList();renderParties();toast("Challan saved ✓");return true}
 function newChallan(){editId=null;setType("Issue");
  ["fParty","fSite","fAddress","fHastak","fGstin","fVigat","fVehicle","fDriver","fDriverNo"].forEach(function(id){$(id).value=""});
- $("fMadeBy").value=localStorage.getItem("ng-challan-madeby")||"";$("fNo").value=nextNo();$("fDate").value=todayIST();buildSizes();calcTotal();window.scrollTo({top:0,behavior:"smooth"})}
+ $("fMadeBy").value=localStorage.getItem("ng-challan-madeby")||"";autoNo=nextNo();$("fNo").value=autoNo;$("fDate").value=todayIST();buildSizes();calcTotal();window.scrollTo({top:0,behavior:"smooth"})}
 function openChallan(id){var c=load().find(function(x){return x.id===id});if(!c)return;
  editId=c.id;setType(c.type||"Issue");
  $("fNo").value=c.no||"";$("fDate").value=c.date||todayIST();$("fParty").value=c.party||"";
@@ -435,41 +505,42 @@ function openChallan(id){var c=load().find(function(x){return x.id===id});if(!c)
 function deleteChallan(id){if(!confirm("Aa challan delete karvu chhe?"))return;
  store(load().filter(function(x){return x.id!==id}));if(editId===id)newChallan();renderList();toast("Deleted")}
 function fmtDate(d){if(!d)return"";var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
-function renderList(){var q=($("search").value||"").trim().toLowerCase();
+function renderList(){var q=($("search").value||"").trim().replace(/\s+/g," ").toLowerCase();
  var a=load().filter(function(c){return!q||searchText(c,"c",[c.party,c.no,c.site]).indexOf(q)>=0});
  $("list").innerHTML=a.length?a.slice(0,50).map(function(c){
   return '<div class="item"><div class="t">'+esc(c.type)+" #"+esc(c.no)+" · "+esc(c.party)+'</div>'+
-  '<div class="m">'+fmtDate(c.date)+(c.site?" · "+esc(c.site):"")+" · Total "+(c.total||0)+" plates"+(c.madeBy?" · Banavnar: "+esc(c.madeBy):"")+"</div>"+
-  '<div class="rowbtns"><button onclick="openChallan(\''+c.id+'\')">Open</button>'+
-  '<button onclick="printSaved(\''+c.id+'\')">Print/PDF</button>'+
-  '<button onclick="shareSaved(\''+c.id+'\')">WhatsApp</button>'+
-  '<button class="del" onclick="deleteChallan(\''+c.id+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
+  '<div class="m">'+esc(fmtDate(c.date))+(c.site?" · "+esc(c.site):"")+" · Total "+totalOf(c)+" plates"+(c.madeBy?" · Banavnar: "+esc(c.madeBy):"")+"</div>"+
+  '<div class="rowbtns"><button onclick="openChallan(\''+jsq(c.id)+'\')">Open</button>'+
+  '<button onclick="printSaved(\''+jsq(c.id)+'\')">Print/PDF</button>'+
+  '<button onclick="shareSaved(\''+jsq(c.id)+'\')">WhatsApp</button>'+
+  '<button class="del" onclick="deleteChallan(\''+jsq(c.id)+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi challan save nathi.</div>'}
 function printHTML(c){
- var rows=SIZES.map(function(s){var q=(c.items&&c.items[s])||0;
+ var rows=SIZES.map(function(s){var q=num(c.items&&c.items[s]);
   return "<tr><td>"+esc(s==="Patra"?"પતરા":s)+'</td><td style="text-align:center">'+(q||"–")+"</td></tr>"}).join("");
- return '<div class="paper"><div class="phead"><img src=""+NG_LOGO+""><div>'+
+ return '<div class="paper"><div class="phead"><img src="'+NG_LOGO+'"><div>'+
  '<h1>N. G. PLATE DEPO</h1><p><b>All Types Of Plates, Span Available On Rent</b></p>'+
  '<p>135, Gandhinagar Faliyu, Punagam, Surat, Gujarat-395010</p></div></div>'+
  '<div class="pgrid"><div><b>નામ:</b> '+esc(c.party)+'</div><div><b>ચલણ નંબર:</b> '+esc(c.type)+" #"+esc(c.no)+'</div>'+
- '<div><b>સાઈટ:</b> '+esc(c.site)+'</div><div><b>તારીખ:</b> '+fmtDate(c.date)+'</div>'+
+ '<div><b>સાઈટ:</b> '+esc(c.site)+'</div><div><b>તારીખ:</b> '+esc(fmtDate(c.date))+'</div>'+
  '<div><b>એડ્રેસ:</b> '+esc(c.address)+'</div><div><b>હસ્તક:</b> '+esc(c.hastak)+'</div>'+
  '<div><b>GSTIN/Mobile:</b> '+esc(c.gstin)+'</div><div><b>વિગત:</b> '+esc(c.vigat)+'</div></div>'+
  '<table><tr><th>સાઈઝ · Size</th><th style="text-align:center">નંગ · Qty</th></tr>'+rows+
- '<tr class="total"><td>ટોટલ · Total</td><td style="text-align:center">'+c.total+"</td></tr></table>"+
+ '<tr class="total"><td>ટોટલ · Total</td><td style="text-align:center">'+totalOf(c)+"</td></tr></table>"+
  '<div class="pgrid" style="margin-top:12px"><div><b>ગાડી નંબર:</b> '+esc(c.vehicle)+'</div>'+
  '<div><b>ડ્રાઈવર નામ:</b> '+esc(c.driver)+'</div><div><b>ડ્રાઈવર નંબર:</b> '+esc(c.driverNo)+"</div></div>"+
  '<div class="notes">નોંધ: પ્લેટો ભાડેથી આપવામાં આવી છે. પરત કરતી વખતે ચલણ સાથે લાવવું. તૂટેલી/ખોવાયેલી પ્લેટની જવાબદારી લેનારની રહેશે.</div>'+
  '<div class="sign"><div>લેનારની સહી</div><div>બનાવનાર: '+esc(c.madeBy||"")+'<br>N. G. PLATE DEPO</div></div></div>'}
 function doPrint(c){$("printArea").innerHTML=printHTML(c);setTimeout(function(){window.print()},60)}
-function printCurrent(){var c=collect();if(!c.party){toast("Party name lakho");return}saveChallan();doPrint(collect())}
+function printCurrent(){if(!saveChallan())return;doPrint(collect())}
 function printSaved(id){var c=load().find(function(x){return x.id===id});if(c)doPrint(c)}
-function shareText(c){var lines=SIZES.filter(function(s){return c.items&&c.items[s]>0})
- .map(function(s){return s+" x "+c.items[s]});
+function shareText(c){var lines=SIZES.filter(function(s){return c.items&&num(c.items[s])>0})
+ .map(function(s){return s+" x "+num(c.items[s])});
  return "N. G. PLATE DEPO\n"+c.type+" Challan #"+c.no+" · "+fmtDate(c.date)+"\nParty: "+c.party+
- (c.site?"\nSite: "+c.site:"")+"\n"+lines.join("\n")+"\nTotal: "+c.total+" plates"+
+ (c.site?"\nSite: "+c.site:"")+"\n"+lines.join("\n")+"\nTotal: "+totalOf(c)+" plates"+
  (c.vehicle?"\nVehicle: "+c.vehicle:"")+(c.madeBy?"\nBanavnar: "+c.madeBy:"")}
-function shareWhatsApp(){var c=collect();if(!c.party){toast("Party name lakho");return}
+function shareWhatsApp(){var c=collect();if(!c.party){toast("Party name lakho");$("fParty").focus();return}
+ if(c.total===0){toast("Plate qty nakho");return}
  window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank")}
 function shareSaved(id){var c=load().find(function(x){return x.id===id});
  if(c)window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank")}
@@ -479,18 +550,19 @@ function loadParties(){return loadCached(PKEY)}
 function storeParties(a){storeCached(PKEY,a);queueSync()}
 function normName(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
 function seedParties(){if(localStorage.getItem(PKEY+"-seeded"))return;localStorage.setItem(PKEY+"-seeded","1");
- var seen={};load().forEach(function(c){if(c.party&&!seen[normName(c.party)]){seen[normName(c.party)]=1;
+ var seen=Object.create(null);load().forEach(function(c){if(c.party&&!seen[normName(c.party)]){seen[normName(c.party)]=1;
   upsertParty({name:c.party,site:c.site||"",address:c.address||"",hastak:c.hastak||"",gstin:c.gstin||""})}})}
 function upsertParty(d){if(!d||!String(d.name||"").trim())return null;
  var a=loadParties(),i=a.findIndex(function(x){return normName(x.name)===normName(d.name)});
  if(i>=0){["site","address","hastak","gstin"].forEach(function(k){if(String(d[k]||"").trim())a[i][k]=String(d[k]).trim()});
   storeParties(a);return a[i]}
- var p={id:"p"+Date.now()+Math.floor(Math.random()*999),name:String(d.name).trim(),site:String(d.site||"").trim(),
+ var p={id:uid("p"),name:String(d.name).trim(),site:String(d.site||"").trim(),
   address:String(d.address||"").trim(),hastak:String(d.hastak||"").trim(),gstin:String(d.gstin||"").trim()};
  a.unshift(p);storeParties(a);return p}
 function showTab(t){$("tabChallan").style.display=t==="challan"?"block":"none";
  $("tabParty").style.display=t==="party"?"block":"none";
- $("tabBtnChallan").className=t==="challan"?"on":"";$("tabBtnParty").className=t==="party"?"on":"";if(t==="party")renderParties();
+ $("tabBtnChallan").className=t==="challan"?"on":"";$("tabBtnParty").className=t==="party"?"on":"";
+ $("partyDrop").style.display="none";
  if(t==="party")renderParties();window.scrollTo({top:0,behavior:"smooth"})}
 function clearPartyForm(){editPartyId=null;$("partyFormTitle").textContent="Navi Party · New Party";
  ["pName","pSite","pAddress","pHastak","pGstin"].forEach(function(id){$(id).value=""})}
@@ -517,32 +589,73 @@ function fillParty(p){$("fParty").value=p.name||"";$("fSite").value=p.site||"";
 function useParty(id){var p=loadParties().find(function(x){return x.id===id});if(!p)return;
  showTab("challan");newChallan();fillParty(p);toast(p.name+" select thai")}
 function renderParties(){var el=$("pList");if(!el)return;
- var q=($("pSearch").value||"").trim().toLowerCase();
+ var q=($("pSearch").value||"").trim().replace(/\s+/g," ").toLowerCase();
  var a=loadParties().filter(function(p){return!q||searchText(p,"p",[p.name,p.site,p.gstin,p.hastak]).indexOf(q)>=0});
  el.innerHTML=a.length?a.slice(0,50).map(function(p){
   var sub=[p.site,p.hastak,p.gstin].filter(Boolean).join(" · ");
   return '<div class="item"><div class="t">'+esc(p.name)+'</div>'+(sub?'<div class="m">'+esc(sub)+'</div>':"")+
   (p.address?'<div class="m">'+esc(p.address)+'</div>':"")+
-  '<div class="rowbtns3"><button class="use" onclick="useParty(\''+p.id+'\')">Challan Banavo</button>'+
-  '<button onclick="editParty(\''+p.id+'\')">Edit</button>'+
-  '<button class="del" onclick="deleteParty(\''+p.id+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
+  '<div class="rowbtns3"><button class="use" onclick="useParty(\''+jsq(p.id)+'\')">Challan Banavo</button>'+
+  '<button onclick="editParty(\''+jsq(p.id)+'\')">Edit</button>'+
+  '<button class="del" onclick="deleteParty(\''+jsq(p.id)+'\')">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi party save nathi. Upar navi party add karo.</div>'}
 /* party select-or-type in challan form */
-function partyDrop(){var box=$("partyDrop"),q=normName($("fParty").value);
+function partyDrop(all){var box=$("partyDrop"),q=all?"":normName($("fParty").value);
  var a=loadParties().filter(function(p){return!q||searchText(p,"pd",[p.name,p.site]).indexOf(q)>=0});
  box.innerHTML=a.length?a.slice(0,50).map(function(p){
   var sub=[p.site,p.gstin].filter(Boolean).join(" · ");
-  return '<div class="opt" onclick="selectParty(\''+p.id+'\')"><div class="n">'+esc(p.name)+'</div>'+
+  return '<div class="opt" onclick="selectParty(\''+jsq(p.id)+'\')"><div class="n">'+esc(p.name)+'</div>'+
   (sub?'<div class="d">'+esc(sub)+'</div>':"")+'</div>'}).join("")+(a.length>50?'<div class="hint">Haji '+(a.length-50)+' more — naam lakho</div>':"")
   :'<div class="hint">Navi party chhe — naam lakho, challan save karta party pan save thai jashe.</div>';
  box.style.display="block"}
 function togglePartyDrop(e){e.stopPropagation();var box=$("partyDrop");
- if(box.style.display==="block")box.style.display="none";else partyDrop()}
+ if(box.style.display==="block")box.style.display="none";else partyDrop(true)}
 function selectParty(id){var p=loadParties().find(function(x){return x.id===id});if(!p)return;
+ clearTimeout(_debTimers.pdrop);
  fillParty(p);$("partyDrop").style.display="none";toast(p.name+" select thai")}
 document.addEventListener("click",function(e){var box=$("partyDrop");
  if(box&&box.style.display==="block"&&!e.target.closest(".pwrap"))box.style.display="none"});
 
-function downloadBackup(){var data={app:"ng-challan",version:1,exportedAt:new Date().toISOString(),challans:load(),parties:loadParties()};var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="ng-challan-backup-"+todayIST()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Backup download thayu ✓")}
-function restoreBackup(input){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.app!=="ng-challan"||!Array.isArray(d.challans)||!Array.isArray(d.parties))throw 0;if(!confirm("Restore karvathi atyar no data badlai jashe. Continue?"))return;store(d.challans);storeParties(d.parties);localStorage.setItem(PKEY+"-seeded","1");newChallan();renderList();renderParties();toast("Backup restore thayu ✓")}catch(e){alert("Aa file NG Challan backup nathi.")}input.value=""};r.readAsText(f)}
+function downloadBackup(){var data={app:"ng-challan",version:1,exportedAt:new Date().toISOString(),challans:load(),parties:loadParties()};
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ a.download="ng-challan-backup-"+todayIST()+".json";document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);toast("Backup download thayu ✓")}
+/* A restored file is synced to every member, so drop malformed rows,
+   give missing/duplicate ids fresh ones, and recompute totals. */
+function sanitizeBackup(d){
+ function str(v){return v==null?"":String(v)}
+ var seenC=Object.create(null),challans=[];
+ (Array.isArray(d.challans)?d.challans:[]).forEach(function(c){
+  if(!c||typeof c!=="object"||Array.isArray(c))return;
+  var items={},total=0;
+  SIZES.forEach(function(sz){items[sz]=num(c.items&&c.items[sz]);total+=items[sz]});
+  var id=str(c.id);if(!id||seenC[id])id=uid("c");seenC[id]=1;
+  challans.push({id:id,type:c.type==="Return"?"Return":"Issue",no:str(c.no),date:str(c.date),
+   party:str(c.party),site:str(c.site),address:str(c.address),hastak:str(c.hastak),
+   gstin:str(c.gstin),vigat:str(c.vigat),items:items,total:total,vehicle:str(c.vehicle),
+   driver:str(c.driver),driverNo:str(c.driverNo),madeBy:str(c.madeBy)})});
+ var seenP=Object.create(null),seenName=Object.create(null),parties=[];
+ (Array.isArray(d.parties)?d.parties:[]).forEach(function(pt){
+  if(!pt||typeof pt!=="object"||Array.isArray(pt)||!str(pt.name).trim())return;
+  var nk=normName(pt.name);if(seenName[nk])return;seenName[nk]=1;
+  var id=str(pt.id);if(!id||seenP[id])id=uid("p");seenP[id]=1;
+  parties.push({id:id,name:str(pt.name).trim(),site:str(pt.site),address:str(pt.address),
+   hastak:str(pt.hastak),gstin:str(pt.gstin)})});
+ return{challans:challans,parties:parties}}
+function restoreBackup(input){var f=input.files&&input.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onerror=function(){alert("File read nahi thai. Fari try karo.");input.value=""};
+ r.onload=function(){try{var d=JSON.parse(r.result);
+   if(!d||d.app!=="ng-challan"||!Array.isArray(d.challans)||!Array.isArray(d.parties))throw 0;
+   if(!confirm("Restore karvathi atyar no data badlai jashe. Continue?")){input.value="";return}
+   var clean=sanitizeBackup(d);
+   /* Restore replaces the online data too: records other members added
+      after this backup must not silently survive the restore. */
+   sync.forceReplace=true;
+   store(clean.challans);storeParties(clean.parties);
+   try{localStorage.setItem(PKEY+"-seeded","1")}catch(e){}
+   clearPartyForm();newChallan();renderList();renderParties();toast("Backup restore thayu ✓");
+  }catch(e){alert("Aa file NG Challan backup nathi.")}
+  input.value=""};
+ r.readAsText(f)}
 </script></body></html>
