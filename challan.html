@@ -635,9 +635,191 @@ function shareText(c){var lines=SIZES.filter(function(s){return c.items&&num(c.i
  return "N. G. PLATE DEPO\n"+c.type+" Challan #"+c.no+" · "+fmtDate(c.date)+"\nParty: "+c.party+
  (c.site?"\nSite: "+c.site:"")+"\n"+lines.join("\n")+"\nTotal: "+totalOf(c)+" plates"+
  (c.vehicle?"\nVehicle: "+c.vehicle:"")+(c.madeBy?"\nBanavnar: "+c.madeBy:"")}
+
+/* ---------- WhatsApp challan image (photo jevu green challan page) ----------
+   Canvas par PNG bane chhe; phone par share sheet (WhatsApp) khule,
+   na thay to image download + wa.me text fallback. Print emnu em rahe. */
+function ngFitFont(x,text,maxW,size,weight,family){
+  var s=size;
+  while(s>18){x.font=weight+" "+s+"px "+family;if(x.measureText(text).width<=maxW)break;s-=2}
+  return s;
+}
+function ngWrap(x,text,maxW,maxLines){
+  var words=String(text||"").split(/\s+/).filter(Boolean),lines=[],cur="";
+  words.forEach(function(w){
+    var t=cur?cur+" "+w:w;
+    if(x.measureText(t).width<=maxW||!cur)cur=t;
+    else{lines.push(cur);cur=w}
+  });
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines){lines=lines.slice(0,maxLines);
+    lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,"")+"…"}
+  return lines;
+}
+function ngChallanCanvas(d){
+  var W=1200,H=1540,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  var x=cv.getContext("2d"),GREEN="#128a43",DARK="#0d6e34",PEN="#1b2a8f",RED="#d81f26";
+  var GU="'Noto Sans Gujarati','Shruti','Hind Vadodara',sans-serif";
+  var order=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","2 x 2","Patra","6 x 3"];
+  var label={"2 x 3":"2x3","21 x 3":"21x3","18 x 3":"18x3","15 x 3":"15x3",
+    "12 x 3":"12x3","9 x 3":"9x3","2 x 2":"2x2","Patra":"પતરા","6 x 3":"6x3"};
+  function qty(s){var n=parseInt(d.items&&d.items[s],10);return isNaN(n)||n<0?0:n}
+  var total=0;order.forEach(function(s){total+=qty(s)});
+  if(d.total!=null&&total===0)total=parseInt(d.total,10)||0;
+  x.fillStyle="#f8f6e9";x.fillRect(0,0,W,H);
+  x.strokeStyle=GREEN;x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);
+  x.textBaseline="alphabetic";
+  /* header */
+  x.fillStyle=GREEN;x.textAlign="left";
+  x.font="700 36px "+GU;x.fillText(d.topLabel||(d.isReturn?"જમા ચલણ":"ઈસ્યુ ચલણ"),58,82);
+  x.textAlign="center";x.font="700 32px "+GU;
+  x.fillText("॥ શ્રી ગણેશાય નમઃ ॥",600,82);
+  x.textAlign="right";x.font="800 35px Arial,sans-serif";
+  x.fillText("Mo. 92750 16247",1142,74);
+  x.fillText("Mo. 75673 27070",1142,114);
+  x.fillText("Mo. 98799 79532",1142,154);
+  x.textAlign="left";x.fillStyle=DARK;
+  ngFitFont(x,"N. G. PLATE DEPO",800,86,"900","Arial,sans-serif");
+  x.fillText("N. G. PLATE DEPO",64,178);
+  x.strokeStyle=GREEN;x.lineWidth=3;
+  x.beginPath();x.moveTo(34,212);x.lineTo(W-34,212);x.stroke();
+  /* naam / site / challan no / date */
+  x.fillStyle=GREEN;x.font="700 38px "+GU;
+  x.fillText("નામ",58,282);
+  x.fillStyle=PEN;
+  var nm=String(d.name||"").slice(0,60);
+  ngFitFont(x,nm,600,42,"700",GU);
+  x.fillText(nm,168,282);
+  x.strokeStyle=GREEN;x.lineWidth=2;
+  x.beginPath();x.moveTo(168,292);x.lineTo(790,292);x.stroke();
+  if(d.no){x.fillStyle=RED;x.textAlign="right";
+    ngFitFont(x,String(d.no),320,68,"900","Arial,sans-serif");
+    x.fillText(String(d.no),1142,286);x.textAlign="left"}
+  x.fillStyle=GREEN;x.font="700 36px "+GU;
+  x.fillText("સાઈટ એડ્રેસ",58,344);
+  var site=[d.site,d.address].filter(Boolean).join(", ").slice(0,70);
+  x.fillStyle=PEN;ngFitFont(x,site,470,36,"700",GU);
+  x.fillText(site,252,344);
+  x.beginPath();x.moveTo(252,354);x.lineTo(740,354);x.stroke();
+  x.fillStyle=GREEN;x.font="700 34px "+GU;
+  x.fillText("ચલણ નં.",770,330);
+  x.fillText("તારીખ",770,372-14);
+  x.fillStyle=PEN;x.font="700 38px Arial,sans-serif";
+  x.fillText(d.dateStr||"",892,358);
+  x.beginPath();x.moveTo(34,378);x.lineTo(W-34,378);x.stroke();
+  /* table header */
+  var colV=560,colB=760,colS=960,rowH=72,top=378;
+  x.fillStyle=GREEN;x.fillRect(34,top,W-68,58);
+  x.fillStyle="#fff";x.font="700 36px "+GU;x.textAlign="center";
+  x.fillText("વિગત",297,top+42);
+  x.fillText("સાઈઝ",860,top+42);
+  x.fillText("નંગ",1063,top+42);
+  x.textAlign="left";
+  var ty=top+58,rowsBottom=ty+rowH*order.length,totalY=rowsBottom;
+  /* watermark NG in vigat */
+  x.fillStyle="rgba(18,138,67,0.08)";x.font="900 250px Georgia,serif";x.textAlign="center";
+  x.fillText("N",297,ty+210);x.fillText("G",297,ty+420);x.textAlign="left";
+  /* vigat text */
+  x.fillStyle=PEN;x.font="700 37px "+GU;
+  ngWrap(x,d.vigat||"",480,5).forEach(function(ln,i){x.fillText(ln,56,ty+52+i*48)});
+  var extra=[];
+  if(d.hastak)extra.push("હસ્તક: "+d.hastak);
+  if(d.gstin)extra.push("GSTIN: "+d.gstin);
+  if(d.madeBy)extra.push("બનાવનાર: "+d.madeBy);
+  x.fillStyle=GREEN;x.font="700 29px "+GU;
+  extra.slice(0,3).forEach(function(ln,i){
+    ngFitFont(x,ln.slice(0,55),480,27,"700",GU);x.fillText(ln.slice(0,55),56,ty+284+i*34)});
+  /* transport block (rows 5..8 of left side) */
+  var trY=ty+rowH*5;
+  x.fillStyle=GREEN;x.font="700 36px "+GU;x.textAlign="center";
+  x.fillText("ટ્રાન્સપોર્ટ વિગત",397,trY+46);x.textAlign="left";
+  var tr=[["ગાડી નંબર",d.vehicle],["ડ્રાઈવર નામ",d.driver],["ડ્રાઈવર નંબર",d.driverNo]];
+  tr.forEach(function(r,i){
+    var y=trY+rowH*(i+1);
+    x.fillStyle=GREEN;x.font="700 32px "+GU;x.fillText(r[0],52,y+45);
+    var rv=String(r[1]||"").slice(0,40);
+    x.fillStyle=PEN;ngFitFont(x,rv,430,38,"700",GU);
+    x.fillText(rv,292,y+45);
+  });
+  /* size rows */
+  order.forEach(function(s,i){
+    var y=ty+rowH*i;
+    x.fillStyle=GREEN;x.font="800 40px "+GU;x.textAlign="center";
+    x.fillText(label[s],860,y+47);
+    x.fillStyle=PEN;x.font="700 44px Arial,sans-serif";
+    x.fillText(qty(s)?String(qty(s)):"–",1063,y+48);
+    x.textAlign="left";
+  });
+  /* grid lines */
+  x.strokeStyle=GREEN;x.lineWidth=3;
+  [colV,colB,colS].forEach(function(cx){
+    x.beginPath();x.moveTo(cx,top);x.lineTo(cx,totalY+rowH);x.stroke()});
+  for(var i=0;i<=order.length;i++){
+    var y=ty+rowH*i;
+    x.beginPath();
+    x.moveTo(i>=5?34:colV,y);x.lineTo(W-34,y);x.stroke();
+  }
+  x.beginPath();x.moveTo(34,totalY+rowH);x.lineTo(W-34,totalY+rowH);x.stroke();
+  x.beginPath();x.moveTo(252,trY+rowH);x.lineTo(252,totalY);x.stroke();
+  /* total row */
+  x.fillStyle=GREEN;x.font="700 38px "+GU;x.textAlign="center";
+  x.fillText(d.totalWord||(d.isReturn?"જમા":"ઈસ્યુ"),660,totalY+47);
+  x.fillText("કુલ નંગ",860,totalY+47);
+  x.fillStyle=PEN;x.font="800 54px Arial,sans-serif";
+  x.fillText(String(total),1063,totalY+52);x.textAlign="left";
+  /* footer */
+  var fy=totalY+rowH;
+  x.fillStyle=GREEN;x.fillRect(34,fy,640,62);
+  x.fillStyle="#fff";x.font="700 34px "+GU;
+  x.fillText("તુટફાટ થયેલ માલ જમા થશે નહી.",52,fy+43);
+  x.fillStyle=GREEN;x.font="800 40px Arial,sans-serif";x.textAlign="right";
+  x.fillText("For, N. G. PLATE DEPO",1142,fy+45);x.textAlign="left";
+  x.font="700 33px "+GU;
+  x.fillText("દર રવિવારે તથા જાહેર રજાએ ઓફિસ બંધ રહેશે.",52,fy+118);
+  var declare=d.declare||("હું નીચે સહી કરનાર લખી આપું છું કે ...."+total+".... નંગ "+
+    (d.isReturn?"જમા કરાવેલ છે.":"મળેલ છે."));
+  ngFitFont(x,declare,760,33,"700",GU);x.fillText(declare,52,fy+172);
+  x.font="700 34px "+GU;
+  x.fillText(d.signLabel||(d.isReturn?"જમા કરાવનારની સહી.":"લેનારની સહી."),52,fy+300);
+  x.font="800 40px Arial,sans-serif";x.textAlign="right";
+  x.fillText("Proprietor",1142,fy+300);x.textAlign="left";
+  return cv;
+}
+function ngDownloadChallanImage(blob,filename,text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  var w=window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+  toast(w?"Image download thayu ✓ WhatsApp ma attach karo":
+          "Image download thayu ✓ WhatsApp ma attach karo (popup block thayu)");
+}
+function ngShareChallanImage(d,text,filename){
+  var cv;
+  try{cv=ngChallanCanvas(d)}catch(e){
+    window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");return}
+  cv.toBlob(function(blob){
+    if(!blob){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");return}
+    var file=null;
+    try{file=new File([blob],filename,{type:"image/png"})}catch(e){}
+    var canFile=file&&navigator.share&&
+      (!navigator.canShare||navigator.canShare({files:[file]}));
+    if(canFile){
+      navigator.share({files:[file],title:"N. G. PLATE DEPO",text:text})
+      .catch(function(err){
+        if(err&&err.name==="AbortError")return;
+        ngDownloadChallanImage(blob,filename,text)});
+    }else ngDownloadChallanImage(blob,filename,text);
+  },"image/png");
+}
+
 function openWhatsApp(c){
- var w=window.open("https://wa.me/?text="+encodeURIComponent(shareText(c)),"_blank","noopener");
- if(!w)toast("WhatsApp khulyu nahi. Browser ma popup allow karo.")}
+ ngShareChallanImage({
+  isReturn:c.type==="Return",name:c.party,site:c.site,address:c.address,
+  hastak:c.hastak,gstin:c.gstin,no:c.no,dateStr:fmtDate(c.date),vigat:c.vigat,
+  items:c.items,total:totalOf(c),vehicle:c.vehicle,driver:c.driver,
+  driverNo:c.driverNo,madeBy:c.madeBy
+ },shareText(c),"NG-Challan-"+(c.no||"")+".png")}
 function shareWhatsApp(){if(!saveChallan())return;openWhatsApp(collect())}
 function shareSaved(id){var c=load().find(function(x){return x.id===id});
  if(c)openWhatsApp(cleanChallan(c))}
