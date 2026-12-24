@@ -45,8 +45,8 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 .item{border:1.5px solid #e3e6f5;border-radius:14px;padding:12px;margin-bottom:10px}
 .item .t{font-weight:900}
 .item .m{color:#667;font-size:13px;margin-top:2px}
-.rowbtns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin-top:10px}
-.rowbtns button{padding:10px 4px;border-radius:10px;border:0;font-weight:800;font-size:13.5px;cursor:pointer;background:#eef0fa;color:#1b2a6b}
+.rowbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.rowbtns button{padding:10px 2px;border-radius:10px;border:0;font-weight:800;font-size:12.5px;cursor:pointer;background:#eef0fa;color:#1b2a6b}
 .rowbtns .del{background:#fdecec;color:#b3261e}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#141a33;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .empty{color:#889;text-align:center;padding:18px 0}
@@ -129,6 +129,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <button class="btn gold" onclick="saveChallan()">💾 Save Challan</button>
 <button class="btn" onclick="printCurrent()">🖨️ Print / PDF</button>
 <button class="btn green" onclick="shareWhatsApp()">WhatsApp Share</button>
+<button class="btn" onclick="sharePdf()">PDF Share</button>
 <button class="btn light" onclick="confirmNewChallan()">+ New Challan</button>
 </div>
 
@@ -607,6 +608,7 @@ function renderList(){if(!unlocked&&!unlocking)return;
   '<div class="rowbtns"><button data-act="open" data-id="'+esc(c.id)+'">Open</button>'+
   '<button data-act="print" data-id="'+esc(c.id)+'">Print/PDF</button>'+
   '<button data-act="share" data-id="'+esc(c.id)+'">WhatsApp</button>'+
+  '<button data-act="pdf" data-id="'+esc(c.id)+'">PDF</button>'+
   '<button class="del" data-act="del" data-id="'+esc(c.id)+'">Delete</button></div></div>'}).join("")+moreNote(a.length)
   :'<div class="empty">Haji koi challan save nathi.</div>'}
 function printHTML(c){
@@ -955,16 +957,113 @@ function ngShareChallanImage(d,text,filename){
   },"image/png");
 }
 
-function openWhatsApp(c){
- ngShareChallanImage({
+/* ---------- PDF share: ej challan page image PDF ma (koi library nahi) ----------
+   Canvas na pixels RGB ma lai, FlateDecode stream thi PDF banave chhe. */
+function ngZlibStored(data){
+  var out=[0x78,0x01],pos=0;
+  while(pos<data.length||pos===0){
+    var n=Math.min(65535,data.length-pos),last=(pos+n>=data.length)?1:0;
+    out.push(last,n&255,(n>>8)&255,(~n)&255,((~n)>>8)&255);
+    for(var i=0;i<n;i++)out.push(data[pos+i]);
+    pos+=n;if(last)break;
+  }
+  var a=1,b=0;
+  for(var j=0;j<data.length;j++){a=(a+data[j])%65521;b=(b+a)%65521}
+  var ad=(b<<16)|a;
+  out.push((ad>>>24)&255,(ad>>>16)&255,(ad>>>8)&255,ad&255);
+  return new Uint8Array(out);
+}
+function ngDeflate(data){
+  try{
+    if(typeof CompressionStream!=="undefined"&&typeof Response!=="undefined"){
+      var stream=new Blob([data]).stream().pipeThrough(new CompressionStream("deflate"));
+      return new Response(stream).arrayBuffer().then(function(buf){return new Uint8Array(buf)})
+        .catch(function(){return ngZlibStored(data)});
+    }
+  }catch(e){}
+  return Promise.resolve(ngZlibStored(data));
+}
+function ngCanvasToPdf(cv){
+  var W=cv.width,H=cv.height;
+  var px=cv.getContext("2d").getImageData(0,0,W,H).data;
+  var rgb=new Uint8Array(W*H*3);
+  for(var i=0,j=0;i<px.length;i+=4,j+=3){
+    var al=px[i+3]/255;
+    rgb[j]=Math.round(px[i]*al+255*(1-al));
+    rgb[j+1]=Math.round(px[i+1]*al+255*(1-al));
+    rgb[j+2]=Math.round(px[i+2]*al+255*(1-al));
+  }
+  return ngDeflate(rgb).then(function(img){
+    var pw=595,ph=Math.round(pw*H/W);
+    var enc=new TextEncoder(),parts=[],offsets=[],len=0;
+    function add(part){
+      var bytes=(typeof part==="string")?enc.encode(part):part;
+      parts.push(bytes);len+=bytes.length;
+    }
+    function obj(n,body){
+      offsets[n]=len;add(n+" 0 obj\n");add(body);add("\nendobj\n");
+    }
+    add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+
+      "] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>");
+    offsets[4]=len;
+    add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+W+" /Height "+H+
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length "+
+      img.length+" >>\nstream\n");
+    add(img);add("\nendstream\nendobj\n");
+    var content="q "+pw+" 0 0 "+ph+" 0 0 cm /Im1 Do Q";
+    obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+    var xref=len;
+    add("xref\n0 6\n0000000000 65535 f \n");
+    for(var n=1;n<=5;n++)add(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+    add("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+    return new Blob(parts,{type:"application/pdf"});
+  });
+}
+function ngDownloadPdf(blob,filename){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  toast("PDF download thayu ✓ WhatsApp ma attach karo");
+}
+function ngShareChallanPdf(d,text,filename){
+  filename=String(filename||"NG-Challan.pdf").replace(/\.png$/i,".pdf");
+  var cv;
+  try{cv=ngChallanCanvas(d)}catch(e){toast("PDF banyu nahi. Print / PDF vapro.");return}
+  ngCanvasToPdf(cv).then(function(blob){
+    var file=null;
+    try{file=new File([blob],filename,{type:"application/pdf"})}catch(e){}
+    var canFile=file&&navigator.share&&
+      (!navigator.canShare||navigator.canShare({files:[file]}));
+    if(canFile){
+      navigator.share({files:[file],title:"N. G. PLATE DEPO",text:text})
+      .catch(function(err){
+        if(err&&err.name==="AbortError")return;
+        ngDownloadPdf(blob,filename)});
+    }else ngDownloadPdf(blob,filename);
+  }).catch(function(){toast("PDF banyu nahi. Print / PDF vapro.")});
+}
+
+function challanImageData(c){
+ return {d:{
   isReturn:c.type==="Return",name:c.party,site:c.site,address:c.address,
   hastak:c.hastak,gstin:c.gstin,no:c.no,dateStr:fmtDate(c.date),vigat:c.vigat,
   items:c.items,total:totalOf(c),vehicle:c.vehicle,driver:c.driver,
   driverNo:c.driverNo,madeBy:c.madeBy
- },shareText(c),"NG-Challan-"+(c.no||"")+".png")}
+ },filename:"NG-Challan-"+(c.no||"")+".png"}}
+function openWhatsApp(c){var a=challanImageData(c);
+ ngShareChallanImage(a.d,shareText(c),a.filename)}
+function openPdf(c){var a=challanImageData(c);
+ ngShareChallanPdf(a.d,shareText(c),a.filename)}
 function shareWhatsApp(){if(!saveChallan())return;openWhatsApp(collect())}
+function sharePdf(){if(!saveChallan())return;openPdf(collect())}
 function shareSaved(id){var c=load().find(function(x){return x.id===id});
  if(c)openWhatsApp(cleanChallan(c))}
+function shareSavedPdf(id){var c=load().find(function(x){return x.id===id});
+ if(c)openPdf(cleanChallan(c))}
 
 /* ---------- party section ---------- */
 function loadParties(){return loadCached(PKEY)}
@@ -1047,6 +1146,7 @@ document.addEventListener("click",function(e){
  if(t.dataset.act==="open")openChallan(id);
  else if(t.dataset.act==="print")printSaved(id);
  else if(t.dataset.act==="share")shareSaved(id);
+ else if(t.dataset.act==="pdf")shareSavedPdf(id);
  else if(t.dataset.act==="del")deleteChallan(id);
  else if(t.dataset.act==="use-party")useParty(id);
  else if(t.dataset.act==="edit-party")editParty(id);
