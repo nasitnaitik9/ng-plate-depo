@@ -582,7 +582,7 @@ function ngDeliveryChallanCanvas(d){
     x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()}
   function fit(text,maxW,size,weight,family){return ngFitFont(x,String(text||""),maxW,size,weight,family)}
   x.fillStyle="#fdfaf0";x.fillRect(0,0,W,H);
-  x.strokeStyle=BLUE;x.lineWidth=5;x.strokeRect(30,30,W-60,H-60);
+  x.strokeStyle=BLUE;x.lineWidth=5;x.strokeRect(48,48,W-96,H-96);
   x.textBaseline="alphabetic";x.textAlign="left";
   /* top strip */
   x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
@@ -592,12 +592,12 @@ function ngDeliveryChallanCanvas(d){
   x.fillText("॥ શ્રી ગણેશાય નમઃ ॥",600,76);x.textAlign="left";
   /* phones with names, top right */
   x.textAlign="right";x.fillStyle=BLUE;
-  x.font="800 33px Arial,sans-serif";x.fillText("Dipakbhai",1148,66);
-  x.fillText("Mo. 92750 16247",1148,102);
-  x.font="700 30px Arial,sans-serif";x.fillText("Chiragbhai",1148,138);
-  x.font="800 33px Arial,sans-serif";x.fillText("Mo. 75673 27070",1148,174);
-  x.font="700 30px Arial,sans-serif";x.fillText("Ghanshyambhai",1148,210);
-  x.font="800 33px Arial,sans-serif";x.fillText("Mo. 98799 79532",1148,246);
+  x.font="800 33px Arial,sans-serif";x.fillText("Dipakbhai",1118,66);
+  x.fillText("Mo. 92750 16247",1118,102);
+  x.font="700 30px Arial,sans-serif";x.fillText("Chiragbhai",1118,138);
+  x.font="800 33px Arial,sans-serif";x.fillText("Mo. 75673 27070",1118,174);
+  x.font="700 30px Arial,sans-serif";x.fillText("Ghanshyambhai",1118,210);
+  x.font="800 33px Arial,sans-serif";x.fillText("Mo. 98799 79532",1118,246);
   x.textAlign="left";
   /* title */
   x.fillStyle=RED;fit("N. G. PLATE DEPO",760,92,"900","Arial,sans-serif");
@@ -607,12 +607,12 @@ function ngDeliveryChallanCanvas(d){
   x.fillText("All Types Of Plates, Span Available On Rent",430,224);
   x.textAlign="left";x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
   x.fillText("135, Gandhinagar Faliyu, Punagam, Surat, Gujarat-395010.",52,282);
-  line(30,300,W-30,300,BLUE,3);
+  line(48,300,W-48,300,BLUE,3);
   /* company GSTIN / PAN row (blank, book jevu) */
   x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
   x.fillText("GSTIN :",52,348);
   x.fillText("PAN No.",650,348);
-  line(30,366,W-30,366,BLUE,3);
+  line(48,366,W-48,366,BLUE,3);
   /* party block left, challan no/date right box */
   var rows=[["નામ :",d.name],["સાઈટ",d.site],["એડ્રેસ",d.address],
             ["હસ્તક",d.hastak],["GSTIN No.",d.gstin]];
@@ -624,68 +624,68 @@ function ngDeliveryChallanCanvas(d){
     x.fillStyle=PEN;fit(v,782-vx,38,"700",GU);x.fillText(v,vx,y);
     line(vx,y+10,790,y+10,BLUE,2);
   });
-  line(810,366,810,640,BLUE,3);
-  x.fillStyle=RED;fit("ચલણ નંબર",150,32,"700",GU);x.fillText("ચલણ નંબર",828,452);
+  line(780,366,780,640,BLUE,3);
+  x.fillStyle=RED;fit("ચલણ નંબર",150,32,"700",GU);x.fillText("ચલણ નંબર",798,452);
   if(d.no){x.textAlign="right";x.fillStyle=RED;fit(String(d.no),158,64,"900","Arial,sans-serif");
-    x.fillText(String(d.no),1148,458);x.textAlign="left"}
-  line(810,500,W-30,500,BLUE,2);
-  x.fillStyle=RED;fit("તારીખ :",128,34,"700",GU);x.fillText("તારીખ :",828,582);
+    x.fillText(String(d.no),1118,458);x.textAlign="left"}
+  line(780,500,W-48,500,BLUE,2);
+  x.fillStyle=RED;fit("તારીખ :",128,34,"700",GU);x.fillText("તારીખ :",798,582);
   x.fillStyle=PEN;fit(d.dateStr||"",168,38,"700","Arial,sans-serif");
-  x.fillText(d.dateStr||"",972,582);
-  line(30,640,W-30,640,BLUE,3);
+  x.textAlign="right";x.fillText(d.dateStr||"",1118,582);x.textAlign="left";
+  line(48,640,W-48,640,BLUE,3);
   /* table header */
-  var top=640,colV=560,colB=760,colS=960,rowH=66,ty=top+56;
-  x.fillStyle=BLUE;x.fillRect(30,top,W-60,56);
+  var top=640,colV=520,colB=700,colS=880,rowH=66,ty=top+56;
+  x.fillStyle=BLUE;x.fillRect(48,top,W-96,56);
   x.fillStyle="#fff";x.font="700 36px "+GU;x.textAlign="center";
-  x.fillText("વિગત",295,top+40);
-  x.fillText("સાઈઝ",860,top+40);
-  x.fillText("નંગ",1065,top+40);
+  x.fillText("વિગત",284,top+40);
+  x.fillText("સાઈઝ",790,top+40);
+  x.fillText("નંગ",1016,top+40);
   x.textAlign="left";
   var totalY=ty+rowH*order.length;
   /* watermark NG in vigat */
   x.fillStyle="rgba(29,63,174,0.13)";x.font="900 230px Georgia,serif";x.textAlign="center";
-  x.fillText("N",295,ty+205);x.fillText("G",295,ty+400);x.textAlign="left";
+  x.fillText("N",284,ty+205);x.fillText("G",284,ty+400);x.textAlign="left";
   /* vigat text */
   x.fillStyle=PEN;x.font="700 37px "+GU;
-  ngWrap(x,d.vigat||"",480,4).forEach(function(ln,i){x.fillText(ln,52,ty+50+i*46)});
+  ngWrap(x,d.vigat||"",440,4).forEach(function(ln,i){x.fillText(ln,52,ty+50+i*46)});
   if(d.madeBy){x.fillStyle=BLUE;var mb="બનાવનાર: "+d.madeBy;
-    fit(mb.slice(0,55),480,28,"700",GU);x.fillText(mb.slice(0,55),52,ty+252)}
+    fit(mb.slice(0,55),440,28,"700",GU);x.fillText(mb.slice(0,55),52,ty+252)}
   /* transport red box, bottom of vigat column */
   var trY=ty+rowH*5;
-  x.strokeStyle=RED;x.lineWidth=4;x.strokeRect(52,trY+8,488,rowH*4-8);
+  x.strokeStyle=RED;x.lineWidth=4;x.strokeRect(64,trY+8,428,rowH*4-8);
   x.fillStyle=RED;x.font="700 36px "+GU;x.textAlign="center";
-  x.fillText("ટ્રાન્સપોર્ટ વિગત",296,trY+52);x.textAlign="left";
-  line(52,trY+rowH,540,trY+rowH,RED,3);
+  x.fillText("ટ્રાન્સપોર્ટ વિગત",278,trY+52);x.textAlign="left";
+  line(64,trY+rowH,492,trY+rowH,RED,3);
   var tr=[["ગાડી નંબર",d.vehicle],["ડ્રાઈવર નામ",d.driver],["ડ્રાઈવર નંબર",d.driverNo]];
   tr.forEach(function(r,i){
     var y=trY+rowH*(i+1);
-    if(i>0)line(52,y,540,y,RED,2);
-    x.fillStyle=RED;x.font="700 31px "+GU;x.fillText(r[0],64,y+44);
+    if(i>0)line(64,y,492,y,RED,2);
+    x.fillStyle=RED;x.font="700 31px "+GU;x.fillText(r[0],76,y+44);
     var rv=String(r[1]||"").slice(0,40);
-    x.fillStyle=PEN;fit(rv,290,38,"700",GU);x.fillText(rv,238,y+44);
+    x.fillStyle=PEN;fit(rv,240,38,"700",GU);x.fillText(rv,238,y+44);
   });
   line(226,trY+rowH,226,totalY,RED,2);
   /* size rows */
   order.forEach(function(s,i){
     var y=ty+rowH*i;
     x.fillStyle=BLUE;x.font="800 38px "+GU;x.textAlign="center";
-    x.fillText(label[s],860,y+45);
+    x.fillText(label[s],790,y+45);
     x.fillStyle=PEN;x.font="700 44px Arial,sans-serif";
-    x.fillText(qty(s)?String(qty(s)):"–",1065,y+46);
+    x.fillText(qty(s)?String(qty(s)):"–",1016,y+46);
     x.textAlign="left";
   });
   /* grid */
   [colV,colB,colS].forEach(function(cx){line(cx,top,cx,totalY+rowH,BLUE,3)});
   for(var i=0;i<=order.length;i++){
     var gy=ty+rowH*i;
-    line(i>=5?30:colV,gy,W-30,gy,BLUE,3);
+    line(i>=5?48:colV,gy,W-48,gy,BLUE,3);
   }
-  line(30,totalY+rowH,W-30,totalY+rowH,BLUE,3);
+  line(48,totalY+rowH,W-48,totalY+rowH,BLUE,3);
   /* total row */
   x.fillStyle=RED;x.font="700 42px "+GU;x.textAlign="center";
-  x.fillText("ટોટલ",860,totalY+47);
+  x.fillText("ટોટલ",790,totalY+47);
   x.fillStyle=PEN;x.font="800 54px Arial,sans-serif";
-  x.fillText(String(total),1065,totalY+50);x.textAlign="left";
+  x.fillText(String(total),1016,totalY+50);x.textAlign="left";
   /* notes 1-4 + declaration */
   var fy=totalY+rowH+52;
   var notes=[
@@ -700,12 +700,12 @@ function ngDeliveryChallanCanvas(d){
   fit(declare,632,32,"700",GU);x.fillText(declare,52,fy+4*44+8);
   /* footer */
   x.fillStyle=RED;x.textAlign="right";fit("For, N. G. PLATE DEPO",392,38,"800","Arial,sans-serif");
-  x.fillText("For, N. G. PLATE DEPO",1148,fy+4*44+8);x.textAlign="left";
+  x.fillText("For, N. G. PLATE DEPO",1118,fy+4*44+8);x.textAlign="left";
   var sy=H-64;
   x.font="700 38px "+GU;x.fillText("લેનારની સહી",52,sy);
   x.textAlign="center";x.font="800 46px "+GU;x.fillText("આભાર.....",600,sy);
   x.textAlign="right";x.font="800 40px Arial,sans-serif";
-  x.fillText("Proprietor",1148,sy);x.textAlign="left";
+  x.fillText("Proprietor",1118,sy);x.textAlign="left";
   return cv;
 }
 function ngChallanCanvas(d){
@@ -721,7 +721,7 @@ function ngChallanCanvas(d){
   var total=0;order.forEach(function(s){total+=qty(s)});
   if(d.total!=null&&total===0)total=parseInt(d.total,10)||0;
   x.fillStyle="#f8f6e9";x.fillRect(0,0,W,H);
-  x.strokeStyle=GREEN;x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);
+  x.strokeStyle=GREEN;x.lineWidth=5;x.strokeRect(52,52,W-104,H-104);
   x.textBaseline="alphabetic";
   /* header */
   x.fillStyle=GREEN;x.textAlign="left";
@@ -729,14 +729,14 @@ function ngChallanCanvas(d){
   x.textAlign="center";x.font="700 32px "+GU;
   x.fillText("॥ શ્રી ગણેશાય નમઃ ॥",600,82);
   x.textAlign="right";x.font="800 35px Arial,sans-serif";
-  x.fillText("Mo. 92750 16247",1142,74);
-  x.fillText("Mo. 75673 27070",1142,114);
-  x.fillText("Mo. 98799 79532",1142,154);
+  x.fillText("Mo. 92750 16247",1112,74);
+  x.fillText("Mo. 75673 27070",1112,114);
+  x.fillText("Mo. 98799 79532",1112,154);
   x.textAlign="left";x.fillStyle=DARK;
   ngFitFont(x,"N. G. PLATE DEPO",isStock?800:752,86,"900","Arial,sans-serif");
   x.fillText("N. G. PLATE DEPO",64,178);
   x.strokeStyle=GREEN;x.lineWidth=3;
-  x.beginPath();x.moveTo(34,212);x.lineTo(W-34,212);x.stroke();
+  x.beginPath();x.moveTo(52,212);x.lineTo(W-52,212);x.stroke();
   /* naam / site / challan no / date */
   x.fillStyle=GREEN;x.font="700 38px "+GU;
   x.fillText("નામ",58,282);
@@ -745,55 +745,55 @@ function ngChallanCanvas(d){
   ngFitFont(x,nm,isStock?600:560,42,"700",GU);
   x.fillText(nm,168,282);
   x.strokeStyle=GREEN;x.lineWidth=2;
-  x.beginPath();x.moveTo(168,292);x.lineTo(790,292);x.stroke();
+  x.beginPath();x.moveTo(168,292);x.lineTo(720,292);x.stroke();
   if(d.no){x.fillStyle=RED;x.textAlign="right";
     ngFitFont(x,String(d.no),isStock?320:262,68,"900","Arial,sans-serif");
-    x.fillText(String(d.no),1142,286);x.textAlign="left"}
+    x.fillText(String(d.no),1112,286);x.textAlign="left"}
   x.fillStyle=GREEN;x.font="700 36px "+GU;
   x.fillText("સાઈટ એડ્રેસ",58,344);
   var site=[d.site,d.address].filter(Boolean).join(", ").slice(0,70);
   x.fillStyle=PEN;ngFitFont(x,site,isStock?470:442,36,"700",GU);
   x.fillText(site,252,344);
-  x.beginPath();x.moveTo(252,354);x.lineTo(740,354);x.stroke();
+  x.beginPath();x.moveTo(252,354);x.lineTo(690,354);x.stroke();
   x.fillStyle=GREEN;x.font="700 34px "+GU;
-  if(!isStock)x.fillText("ચલણ નં.",770,330);
-  x.fillText("તારીખ",770,372-14);
+  if(!isStock)x.fillText("ચલણ નં.",730,330);
+  x.fillText("તારીખ",730,372-14);
   x.fillStyle=PEN;x.font="700 38px Arial,sans-serif";
-  x.fillText(d.dateStr||"",892,358);
-  x.beginPath();x.moveTo(34,378);x.lineTo(W-34,378);x.stroke();
+  x.textAlign="right";ngFitFont(x,d.dateStr||"",260,38,"700","Arial,sans-serif");x.fillText(d.dateStr||"",1112,358);x.textAlign="left";
+  x.beginPath();x.moveTo(52,378);x.lineTo(W-52,378);x.stroke();
   /* table header */
-  var colV=560,colB=760,colS=960,rowH=72,top=378;
-  x.fillStyle=GREEN;x.fillRect(34,top,W-68,58);
+  var colV=520,colB=700,colS=880,rowH=72,top=378;
+  x.fillStyle=GREEN;x.fillRect(52,top,W-104,58);
   x.fillStyle="#fff";x.font="700 36px "+GU;x.textAlign="center";
-  x.fillText("વિગત",297,top+42);
-  x.fillText("સાઈઝ",860,top+42);
-  x.fillText("નંગ",1063,top+42);
+  x.fillText("વિગત",286,top+42);
+  x.fillText("સાઈઝ",790,top+42);
+  x.fillText("નંગ",1014,top+42);
   x.textAlign="left";
   var ty=top+58,rowsBottom=ty+rowH*order.length,totalY=rowsBottom;
   /* watermark NG in vigat */
   x.fillStyle="rgba(18,138,67,0.08)";x.font="900 250px Georgia,serif";x.textAlign="center";
-  x.fillText("N",297,ty+210);x.fillText("G",297,ty+420);x.textAlign="left";
+  x.fillText("N",286,ty+210);x.fillText("G",286,ty+420);x.textAlign="left";
   /* vigat text */
   x.fillStyle=PEN;x.font="700 37px "+GU;
-  ngWrap(x,d.vigat||"",480,5).forEach(function(ln,i){x.fillText(ln,56,ty+52+i*48)});
+  ngWrap(x,d.vigat||"",440,5).forEach(function(ln,i){x.fillText(ln,56,ty+52+i*48)});
   var extra=[];
   if(d.hastak)extra.push("હસ્તક: "+d.hastak);
   if(d.gstin)extra.push("GSTIN: "+d.gstin);
   if(d.madeBy)extra.push("બનાવનાર: "+d.madeBy);
   x.fillStyle=GREEN;x.font="700 29px "+GU;
   extra.slice(0,3).forEach(function(ln,i){
-    ngFitFont(x,ln.slice(0,55),480,27,"700",GU);x.fillText(ln.slice(0,55),56,ty+284+i*34)});
+    ngFitFont(x,ln.slice(0,55),440,27,"700",GU);x.fillText(ln.slice(0,55),56,ty+284+i*34)});
   /* transport block (rows 5..8 of left side) — stock ma nahi, clean page */
   var trY=ty+rowH*5;
   if(!isStock){
   x.fillStyle=GREEN;x.font="700 36px "+GU;x.textAlign="center";
-  x.fillText("ટ્રાન્સપોર્ટ વિગત",397,trY+46);x.textAlign="left";
+  x.fillText("ટ્રાન્સપોર્ટ વિગત",286,trY+46);x.textAlign="left";
   var tr=[["ગાડી નંબર",d.vehicle],["ડ્રાઈવર નામ",d.driver],["ડ્રાઈવર નંબર",d.driverNo]];
   tr.forEach(function(r,i){
     var y=trY+rowH*(i+1);
     x.fillStyle=GREEN;x.font="700 32px "+GU;x.fillText(r[0],52,y+45);
     var rv=String(r[1]||"").slice(0,40);
-    x.fillStyle=PEN;ngFitFont(x,rv,430,38,"700",GU);
+    x.fillStyle=PEN;ngFitFont(x,rv,210,38,"700",GU);
     x.fillText(rv,292,y+45);
   });
   }
@@ -801,9 +801,9 @@ function ngChallanCanvas(d){
   order.forEach(function(s,i){
     var y=ty+rowH*i;
     x.fillStyle=GREEN;x.font="800 40px "+GU;x.textAlign="center";
-    x.fillText(label[s],860,y+47);
+    x.fillText(label[s],790,y+47);
     x.fillStyle=PEN;x.font="700 44px Arial,sans-serif";
-    x.fillText(qty(s)?String(qty(s)):"–",1063,y+48);
+    x.fillText(qty(s)?String(qty(s)):"–",1014,y+48);
     x.textAlign="left";
   });
   /* grid lines */
@@ -813,23 +813,23 @@ function ngChallanCanvas(d){
   for(var i=0;i<=order.length;i++){
     var y=ty+rowH*i;
     x.beginPath();
-    x.moveTo((!isStock&&i>=5)?34:colV,y);x.lineTo(W-34,y);x.stroke();
+    x.moveTo((!isStock&&i>=5)?52:colV,y);x.lineTo(W-52,y);x.stroke();
   }
-  x.beginPath();x.moveTo(34,totalY+rowH);x.lineTo(W-34,totalY+rowH);x.stroke();
+  x.beginPath();x.moveTo(52,totalY+rowH);x.lineTo(W-52,totalY+rowH);x.stroke();
   if(!isStock){x.beginPath();x.moveTo(252,trY+rowH);x.lineTo(252,totalY);x.stroke()}
   /* total row */
   x.fillStyle=GREEN;x.font="700 38px "+GU;x.textAlign="center";
-  if(!isStock)x.fillText(d.totalWord||(d.isReturn?"જમા":"ઈસ્યુ"),660,totalY+47);
-  x.fillText("કુલ નંગ",860,totalY+47);
+  if(!isStock)x.fillText(d.totalWord||(d.isReturn?"જમા":"ઈસ્યુ"),610,totalY+47);
+  x.fillText("કુલ નંગ",790,totalY+47);
   x.fillStyle=PEN;x.font="800 54px Arial,sans-serif";
-  x.fillText(String(total),1063,totalY+52);x.textAlign="left";
+  x.fillText(String(total),1014,totalY+52);x.textAlign="left";
   /* footer */
   var fy=totalY+rowH;
-  x.fillStyle=GREEN;x.fillRect(34,fy,640,62);
+  x.fillStyle=GREEN;x.fillRect(52,fy,590,62);
   x.fillStyle="#fff";x.font="700 34px "+GU;
   x.fillText("તુટફાટ થયેલ માલ જમા થશે નહી.",52,fy+43);
-  x.fillStyle=GREEN;x.font="800 40px Arial,sans-serif";x.textAlign="right";
-  x.fillText("For, N. G. PLATE DEPO",1142,fy+45);x.textAlign="left";
+  x.fillStyle=GREEN;x.textAlign="right";ngFitFont(x,"For, N. G. PLATE DEPO",440,40,"800","Arial,sans-serif");
+  x.fillText("For, N. G. PLATE DEPO",1112,fy+45);x.textAlign="left";
   x.font="700 33px "+GU;
   x.fillText("દર રવિવારે તથા જાહેર રજાએ ઓફિસ બંધ રહેશે.",52,fy+118);
   var declare=d.declare||("હું નીચે સહી કરનાર લખી આપું છું કે ...."+total+".... નંગ "+
@@ -838,7 +838,7 @@ function ngChallanCanvas(d){
   x.font="700 34px "+GU;
   x.fillText(d.signLabel||(d.isReturn?"જમા કરાવનારની સહી.":"લેનારની સહી."),52,fy+300);
   x.font="800 40px Arial,sans-serif";x.textAlign="right";
-  x.fillText("Proprietor",1142,fy+300);x.textAlign="left";
+  x.fillText("Proprietor",1112,fy+300);x.textAlign="left";
   return cv;
 }
 function ngDownloadChallanImage(blob,filename,text){
