@@ -44,7 +44,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 .rowbtns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin-top:10px}
 .rowbtns button{padding:10px 4px;border-radius:10px;border:0;font-weight:800;font-size:13.5px;cursor:pointer;background:#eef0fa;color:#1b2a6b}
 .rowbtns .del{background:#fdecec;color:#b3261e}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#141a33;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);text-align:center;background:#141a33;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .empty{color:#889;text-align:center;padding:18px 0}
 #printArea{display:none}
 @media print{
@@ -105,11 +105,10 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <script>
 var NG_LOGO=document.querySelector(".lockcard img").src;document.querySelectorAll(".head img").forEach(function(i){i.src=NG_LOGO});
 var SIZES=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","6 x 3"];
-var PREFILL={"2 x 3":3248,"21 x 3":88,"18 x 3":424,"15 x 3":78,"12 x 3":1080,"9 x 3":0,"Patra":341,"2 x 2":198,"6 x 3":32};
-var KEY="ng-stock-only-v1", editId=null, formDirty=false;
+var KEY="ng-stock-only-v1", editId=null, formDirty=false, _formGuard=false;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var _rawCache={},_dataCache={},_normSrc=null,_normData=null,_searchCache=new WeakMap(),_debTimers={};
+var _rawCache={},_dataCache={},_memOnly={},_normSrc=null,_normData=null,_searchCache=new WeakMap(),_debTimers={};
 function debounce(key,fn){clearTimeout(_debTimers[key]);_debTimers[key]=setTimeout(fn,150)}
 function searchText(rec,kind,fields){var c=_searchCache.get(rec);if(!c){c={};_searchCache.set(rec,c)}
  if(c[kind]==null)c[kind]=fields.map(function(v){return v==null?"":String(v)}).join(" ").toLowerCase();return c[kind]}
@@ -118,13 +117,20 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function lsRemove(k){try{localStorage.removeItem(k)}catch(e){}}
 var _localCorrupt=false;
-function loadCached(key){var raw=lsGet(key);if(raw!==null&&raw===_rawCache[key]&&_dataCache[key])return _dataCache[key];
+function loadCached(key){if(_memOnly[key]&&_dataCache[key])return _dataCache[key];
+ var raw=lsGet(key);if(raw!==null&&raw===_rawCache[key]&&_dataCache[key])return _dataCache[key];
  var d;try{d=JSON.parse(raw)}catch(e){d=null}
  if(!Array.isArray(d)){if(key===KEY&&raw)_localCorrupt=true;d=[]}
  _rawCache[key]=raw;_dataCache[key]=d;return d}
-function storeCached(key,a){var raw=JSON.stringify(a);var ok=lsSet(key,raw);_rawCache[key]=raw;_dataCache[key]=a;_searchCache=new WeakMap();_normSrc=null;return ok}
+function storeCached(key,a){var raw=JSON.stringify(a);var ok=lsSet(key,raw);
+ /* Quota failure: in-memory copy stays authoritative for this session,
+    stale phone storage must not overwrite it on the next load(). */
+ if(ok)delete _memOnly[key];else _memOnly[key]=1;
+ _rawCache[key]=raw;_dataCache[key]=a;_searchCache=new WeakMap();_normSrc=null;return ok}
 function load(){return loadCached(KEY)}
-function store(a){if(!storeCached(KEY,a))toast("Phone storage full chhe. Backup download kari rakho.");queueSync()}
+function store(a){var ok=storeCached(KEY,a);queueSync();
+ if(!ok)setSyncStatus("⚠️ Phone storage full chhe — data hamna phone memory ma chhe, online saving… Backup download kari rakho.");
+ return ok}
 function todayIST(){
  var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  var y="",m="",d="";
@@ -133,8 +139,13 @@ function todayIST(){
   else if(part.type==="month")m=part.value;
   else if(part.type==="day")d=part.value});
  return y+"-"+m+"-"+d}
-var _toastTimer=null;
-function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);_toastTimer=setTimeout(function(){t.style.display="none"},2200)}
+var _toastTimer=null,_pendingWarn=null,_warnStatus=null,_warnSigs={},_conflictCount=0;
+function toast(m){if(typeof unlocked!=="undefined"&&!unlocked)return;
+ var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);_toastTimer=setTimeout(function(){t.style.display="none"},3200)}
+function warnUser(m,sig){if(sig){if(_warnSigs[sig])return;_warnSigs[sig]=1}
+ _conflictCount++;_warnStatus=m;
+ if(typeof unlocked!=="undefined"&&unlocked)toast(m);else _pendingWarn=m;
+ setSyncStatus(m)}
 
 /* ---------- Online sync (Supabase, same project as main software) ---------- */
 var SUPABASE_URL="https://szreaxwwbslcftntdont.supabase.co";
@@ -143,7 +154,9 @@ var MEMBER_EMAIL="ngmembers@ngplatedepo.local";
 var authGen=0;
 var sync={token:null,refresh:null,expiresAt:0,known:null,base:null,dirty:false,saving:false,queued:false,polling:false,errorShown:false,pollTimer:null,retryTimer:null,pushTimer:null};
 function clone(o){return JSON.parse(JSON.stringify(o))}
-function setSyncStatus(m){var e=$("syncStatus");if(e)e.textContent=m}
+function setSyncStatus(m){if(typeof unlocked!=="undefined"&&!unlocked&&
+  !(typeof unlocking!=="undefined"&&unlocking))return;
+ var e=$("syncStatus");if(e)e.textContent=m}
 function sbHeaders(extra,noAuth){var h={};
  if(extra)for(var k in extra)h[k]=extra[k];
  h["apikey"]=SUPABASE_PUBLISHABLE_KEY;h["Content-Type"]="application/json";
@@ -188,6 +201,10 @@ function restFetch(path,options,retried){
   return res})}
 function parseRows(t){var j;try{j=JSON.parse(t||"[]")}catch(e){throw new Error("online")}
  if(!Array.isArray(j))throw new Error("online");return j}
+/* Malformed remote row: reject it whole, keep local data untouched. */
+function validRemoteData(d){return !!d&&typeof d==="object"&&!Array.isArray(d)&&Array.isArray(d.entries)}
+function remoteData(row){if(!row||typeof row!=="object"||Array.isArray(row)||!validRemoteData(row.data))
+  throw new Error("malformed");return normalizeData(row.data)}
 function fetchRow(){
  return restFetch("/rest/v1/app_state?id=eq."+ROW_ID+"&select=data,updated_at",{method:"GET"})
  .then(function(res){return res.text().then(function(t){
@@ -218,41 +235,60 @@ function mergeRecords(base,local,remote,keyFn,preferRemote){
   if(Array.isArray(v))return "["+v.map(stable).join(",")+"]";
   return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+stable(v[k])}).join(",")+"}"}
  function eq(a,b){return stable(a)===stable(b)}
+ function content(v){if(!v)return v;var o={};for(var kk in v)if(kk!=="updatedAt")o[kk]=v[kk];return o}
+ function eqC(a,b){return stable(content(a))===stable(content(b))}
+ function upd(v){var n=v?Number(v.updatedAt):0;return isFinite(n)&&n>0?n:0}
  function pick(k){
   var b=bm[k],l=lm[k],r=rm[k];
   if(l&&r){
-   if(eq(l,r))return l;
-   if(b&&eq(l,b))return r;
-   if(b&&eq(r,b))return l;
-   return preferRemote?r:l}
-  if(l)return b?null:l;      /* remote deleted it */
-  if(r)return b?null:r;      /* local deleted it */
+   if(eqC(l,r))return upd(l)>=upd(r)?l:r;
+   if(b&&eqC(l,b))return r;
+   if(b&&eqC(r,b))return l;
+   /* Both sides changed the same date: newer updatedAt wins, warn. */
+   var winner=upd(l)>upd(r)?l:(upd(r)>upd(l)?r:(preferRemote?r:l));
+   warnUser("⚠️ "+k+" banne side badlayu hatu — latest (navu) rakhyu chhe.",
+    "both:"+k+":"+upd(l)+":"+upd(r)+":"+stable(content(l))+":"+stable(content(r)));
+   return winner}
+  if(l){if(b&&!eqC(l,b))warnUser("⚠️ "+k+" ek side delete, biji side edit thayu hatu — delete rakhyu chhe.",
+     "del-edit:"+k+":"+upd(l)+":"+stable(content(l)));
+   return b?null:l}      /* remote deleted it (delete wins, warned above) */
+  if(r){if(b&&!eqC(r,b))warnUser("⚠️ "+k+" ek side delete, biji side edit thayu hatu — delete rakhyu chhe.",
+     "edit-del:"+k+":"+upd(r)+":"+stable(content(r)));
+   return b?null:r}      /* local deleted it (delete wins, warned above) */
   return null}
  local.forEach(function(x){var k=keyFn(x);if(seen[k])return;seen[k]=1;
   var v=pick(k);if(v)out.push(clone(v))});
  remote.forEach(function(x){var k=keyFn(x);if(seen[k])return;seen[k]=1;
   var v=pick(k);if(v)out.push(clone(v))});
  return out}
-function persistBase(){lsSet(BASE_KEY,JSON.stringify(sync.base))}
+function persistBase(){var ok=lsSet(BASE_KEY,JSON.stringify(sync.base));
+ sync.basePersistFailed=!ok;return ok}
 function loadBase(){try{var b=JSON.parse(lsGet(BASE_KEY));return b&&Array.isArray(b.entries)?b:null}catch(e){return null}}
 function setDirty(d){sync.dirty=d;
  if(d)lsSet(DIRTY_KEY,"1");else lsRemove(DIRTY_KEY)}
 function applyData(data,render){
+ if(!validRemoteData(data))throw new Error("malformed");
  data=normalizeData(data);
- setLocalData(data);sync.base=clone(data);persistBase();sync.errorShown=false;
- if(render)renderAll();
- setSyncStatus("Online ✓ Badha members ne same data dekhay chhe.")}
-function loadRemote(){
+ var ok=setLocalData(data);sync.base=clone(data);var bok=persistBase();sync.errorShown=false;
+ if(render&&unlocked)renderAll();
+ var warn=_warnStatus;_warnStatus=null;
+ setSyncStatus("Online ✓ Badha members ne same data dekhay chhe."+
+  (warn?" "+warn:"")+
+  ((!ok||!bok)?" ⚠️ Phone storage full chhe — backup download kari rakho.":""))}
+function loadRemote(){var gen=authGen;
  setSyncStatus("Online data load thay chhe…");
  return fetchRow().then(function(row){
+  if(gen!==authGen)throw new Error("session");
   var local=getLocalData();
   if(!row){
    return createRow(local).then(function(created){
+    if(gen!==authGen)throw new Error("session");
+    remoteData(created);
     _localCorrupt=false;
     sync.known=created.updated_at;applyData(created.data,false);
     lsSet(MIGRATED_KEY,"1");setDirty(false);return created})}
   sync.known=row.updated_at;
-  var remote=normalizeData(row.data);
+  var remote=remoteData(row);
   if(_localCorrupt){_localCorrupt=false;lsSet(MIGRATED_KEY,"1");
    applyData(remote,false);setDirty(false);return row}
   var wasDirty=!!lsGet(DIRTY_KEY);
@@ -260,16 +296,18 @@ function loadRemote(){
   if(wasDirty){
    /* Offline changes pending: merge them onto latest remote, then push. */
    var savedBase=loadBase();
-   /* No saved base: remote wins conflicts and other members' new
-      records are kept, instead of treating them as local deletions. */
+   /* No saved base: newer updatedAt wins conflicts (tie: remote) and
+      other members' new records are kept, instead of treating them
+      as local deletions. */
    sync.base=savedBase||emptyData();
    var merged=mergeData(sync.base,local,remote,!savedBase);
    setLocalData(merged);setDirty(true);
    lsSet(MIGRATED_KEY,"1");
    return pushSync(true).then(function(){return row})}
   if(!migrated){
-   /* First online open on this phone: upload local-only records,
-      remote wins on conflicts so other members' data is safe. */
+   /* First online open on this phone: upload local-only records;
+      newer updatedAt wins conflicts (tie: remote, so other members'
+      data is safe against old local copies with no timestamp). */
    var m2=mergeData(emptyData(),local,remote,true);
    lsSet(MIGRATED_KEY,"1");
    if(JSON.stringify(m2)!==JSON.stringify(remote)){
@@ -280,7 +318,7 @@ function loadRemote(){
 function queueSync(){
  setDirty(true);
  if(!sync.token)return;
- setSyncStatus("Online save thay chhe…");
+ setSyncStatus("Phone par saved ✓ Online saving…");
  clearTimeout(sync.pushTimer);
  sync.pushTimer=setTimeout(function(){pushSync(false)},400)}
 function isSessionError(e){return e&&(e.message==="session"||/ 401$/.test(e.message||""))}
@@ -290,24 +328,28 @@ function sessionExpired(){
 function pushSync(immediate){
  if(!sync.token)return Promise.resolve(false);
  if(sync.saving){sync.queued=true;return Promise.resolve(false)}
- sync.saving=true;
+ sync.saving=true;var gen=authGen,warnAtStart=_conflictCount;
+ var baseSnap=sync.base?clone(sync.base):null;
  var snapshot=getLocalData(),snapshotJSON=JSON.stringify(snapshot);
  return fetchRow().then(function(row){
   if(!row)return createRow(snapshot);
-  var remote=normalizeData(row.data);
-  var merged=mergeData(sync.base||emptyData(),snapshot,remote,!sync.base);
+  var remote=remoteData(row);
+  var merged=mergeData(baseSnap||emptyData(),snapshot,remote,!baseSnap);
   return patchRow(merged,row.updated_at).then(function(saved){
    if(saved)return saved;
    /* Conflict: someone saved between fetch and patch. Merge again once. */
    return fetchRow().then(function(row2){
     if(!row2)throw new Error("conflict");
-    var remote2=normalizeData(row2.data);
-    var merged2=mergeData(sync.base||emptyData(),getLocalData(),remote2,!sync.base);
+    var remote2=remoteData(row2);
+    var merged2=mergeData(baseSnap||emptyData(),getLocalData(),remote2,!baseSnap);
     return patchRow(merged2,row2.updated_at).then(function(saved2){
      if(!saved2)throw new Error("conflict");return saved2})})});
  }).then(function(saved){
-  sync.saving=false;sync.known=saved.updated_at;sync.errorShown=false;
-  var data=normalizeData(saved.data);
+  sync.saving=false;
+  /* Locked while saving: completion must not repopulate DOM/local/base. */
+  if(gen!==authGen||!unlocked)return false;
+  sync.known=saved.updated_at;sync.errorShown=false;
+  var data=remoteData(saved);
   var current=getLocalData();
   if(JSON.stringify(current)!==snapshotJSON){
    /* Edited while saving: apply those edits on top of the saved
@@ -320,10 +362,18 @@ function pushSync(immediate){
   var changed=JSON.stringify(data)!==JSON.stringify(current);
   applyData(data,changed&&unlocked);setDirty(false);
   if(sync.queued){sync.queued=false;return pushSync(false)}
+  toast(_conflictCount>warnAtStart?
+   "⚠️ Conflict hatu — latest rakhyu, online saved ✓":"Online saved ✓ Badha members ne same dekhay chhe.");
   return true;
  }).catch(function(e){
   sync.saving=false;sync.queued=false;setDirty(true);
+  if(gen!==authGen||!unlocked)return false;
   if(isSessionError(e)&&unlocked){sessionExpired();return false}
+  if(e&&e.message==="malformed"){
+   setSyncStatus("⚠️ Online data kharab chhe — phone nu data safe chhe, online save atkyu chhe.");
+   if(!sync.errorShown){sync.errorShown=true;
+    toast("⚠️ Online data kharab chhe. Phone nu data safe chhe.")}
+   return false}
   setSyncStatus("Online save nahi thayu. Internet check karo, automatic fari try thase.");
   if(!sync.errorShown){sync.errorShown=true;
    if(unlocked)toast("Online save failed. Internet ave etle automatic save thase.")}
@@ -336,7 +386,7 @@ function isEditing(){
 function pollSync(){
  if(!unlocked||!sync.token||sync.saving||sync.dirty||sync.polling)return;
  if(document.visibilityState==="hidden")return;
- sync.polling=true;
+ sync.polling=true;var gen=authGen;
  restFetch("/rest/v1/app_state?id=eq."+ROW_ID+"&select=updated_at",{method:"GET"})
  .then(function(res){return res.text().then(function(t){
   if(!res.ok)throw new Error("poll");
@@ -346,12 +396,16 @@ function pollSync(){
   return fetchRow()})})
  .then(function(row){
   if(!row||row.updated_at===sync.known)return;
-  if(!unlocked||sync.saving||sync.dirty)return;
+  if(gen!==authGen||!unlocked||sync.saving||sync.dirty)return;
   if(isEditing()){setSyncStatus("Bija member e data update karyu. Typing puru karo etle load thase.");return}
-  sync.known=row.updated_at;applyData(normalizeData(row.data),true);
+  var remote=remoteData(row);
+  sync.known=row.updated_at;applyData(remote,true);
   toast("Bija member e update karyu ✓")})
  .catch(function(e){
+  if(gen!==authGen||!unlocked)return;
   if(isSessionError(e)&&unlocked)sessionExpired();
+  else if(e&&e.message==="malformed")
+   setSyncStatus("⚠️ Online data kharab chhe — phone nu data safe chhe.");
   else setSyncStatus("Online check nahi thayu. Internet check karo.")})
  .then(function(){sync.polling=false},function(){sync.polling=false})}
 function startPoll(){stopPoll();sync.pollTimer=setInterval(pollSync,15000)}
@@ -371,13 +425,14 @@ var MAX_QTY=999999;
 function cleanQty(v){var n=Number(v);return isFinite(n)&&n>0?Math.min(MAX_QTY,Math.floor(n)):0}
 function entryQty(c,size){return cleanQty(c&&c.items?c.items[size]:0)}
 function entryTotal(c){var t=0;SIZES.forEach(function(size){t+=entryQty(c,size)});return t}
+var _dupWarnSig="";
 function normalizeData(d){
  var raw=d&&Array.isArray(d.entries)?d.entries.slice(0,20000):[];
- var seenDates=Object.create(null),seenIds=Object.create(null),out=[];
+ var seenDates=Object.create(null),seenIds=Object.create(null),out=[],dupDates=[];
  raw.forEach(function(e,idx){
   if(!e||typeof e!=="object"||Array.isArray(e))return;
   var date=e.date==null?"":String(e.date).trim();
-  if(isValidDate(date)){if(seenDates[date])return;seenDates[date]=1}
+  var dupAt=(isValidDate(date)&&seenDates[date]!=null)?seenDates[date]:-1;
   var items={},src=e.items&&typeof e.items==="object"&&!Array.isArray(e.items)?e.items:{};
   SIZES.forEach(function(size){items[size]=cleanQty(src[size])});
   var id=e.id==null||String(e.id)===""?("s-"+(isValidDate(date)?date:idx)):String(e.id).slice(0,64);
@@ -385,8 +440,22 @@ function normalizeData(d){
    var n=2;while(seenIds[id])id=baseId+"-"+(n++)}
   seenIds[id]=1;
   var entry={id:id,date:date,items:items,total:0};
+  var ua=Number(e.updatedAt);
+  if(isFinite(ua)&&ua>0)entry.updatedAt=Math.floor(ua);
   entry.total=entryTotal(entry);
+  if(dupAt>=0){
+   /* Duplicate date: keep newest updatedAt; tie keeps the last one. */
+   dupDates.push(date);
+   if((entry.updatedAt||0)>=(out[dupAt].updatedAt||0)){
+    delete seenIds[out[dupAt].id];seenIds[id]=1;out[dupAt]=entry}
+   else delete seenIds[id];
+   return}
+  if(isValidDate(date))seenDates[date]=out.length;
   out.push(entry)});
+ if(dupDates.length){
+  var sig=dupDates.join(",")+":"+out.map(function(e){return e.date+"@"+(e.updatedAt||0)}).join(",");
+  if(sig!==_dupWarnSig){_dupWarnSig=sig;
+   warnUser("⚠️ Duplicate date hatu ("+dupDates[0]+") — latest (navu) rakhyu chhe.","dup:"+sig)}}
  out.sort(function(x,y){
   var xv=isValidDate(x.date),yv=isValidDate(y.date);
   if(xv&&yv)return y.date.localeCompare(x.date)||String(x.id).localeCompare(String(y.id));
@@ -396,13 +465,13 @@ function normalizeData(d){
 function getLocalData(){var src=load();
  if(src===_normSrc&&_normData)return _normData;
  _normSrc=src;_normData=normalizeData({entries:src});return _normData}
-function setLocalData(d){d=normalizeData(d);storeCached(KEY,d.entries)}
+function setLocalData(d){d=normalizeData(d);return storeCached(KEY,d.entries)}
 function mergeData(base,local,remote,preferRemote){
  var entries=mergeRecords(normalizeData(base).entries,normalizeData(local).entries,
   normalizeData(remote).entries,function(e){return isValidDate(e.date)?e.date:e.id},preferRemote);
  return normalizeData({entries:entries})}
 function refreshFormAfterSync(){
- if(!appStarted||formDirty)return;
+ if(!appStarted||!unlocked||formDirty||_formGuard)return;
  var entries=getLocalData().entries;
  if(editId){
   var cur=null;entries.forEach(function(e){if(e.id===editId)cur=e});
@@ -439,7 +508,7 @@ function unlock(){if(unlocked||unlocking||Date.now()<pwWaitUntil)return;
  var btn=$("unlockBtn");btn.disabled=true;btn.textContent="Checking…";
  signInOnline(pw).then(function(){
   return loadRemote().catch(function(e){
-   if(e&&e.message==="session")throw e;
+   if(e&&(e.message==="session"||e.message==="malformed"))throw e;
    return new Promise(function(r){setTimeout(r,800)}).then(loadRemote)});
  }).then(function(){
   if(gen!==authGen)throw new Error("session");
@@ -452,23 +521,46 @@ function unlock(){if(unlocked||unlocking||Date.now()<pwWaitUntil)return;
   btn.disabled=false;btn.textContent="Unlock";
   if(err&&err.message==="auth"){pwFail()}
   else{sync.token=null;sync.refresh=null;
-   var e=$("pwErr");e.textContent="Online login nahi thayu. Internet check kari thodi var pachi fari try karo.";
+   var e=$("pwErr");e.textContent=(err&&err.message==="malformed")?
+    "Online data kharab chhe. Phone nu data safe chhe — fari try karo.":
+    "Online login nahi thayu. Internet check kari thodi var pachi fari try karo.";
    e.style.display="block";$("pw").value="";$("pw").focus()}})}
-function resetIdle(){if(!unlocked)return;var now=Date.now();
- if(now-lastIdleReset<20000&&idleTimer)return;lastIdleReset=now;
+var _idleTrail=null;
+function doResetIdle(){lastIdleReset=Date.now();
  clearTimeout(idleTimer);idleTimer=setTimeout(lockNow,15*60*1000)}
+function resetIdle(){if(!unlocked)return;var now=Date.now(),wait=5000-(now-lastIdleReset);
+ if(wait<=0){clearTimeout(_idleTrail);_idleTrail=null;doResetIdle()}
+ else if(!_idleTrail){/* trailing: activity inside the throttle window still counts */
+  _idleTrail=setTimeout(function(){_idleTrail=null;if(unlocked)doResetIdle()},wait)}}
 document.addEventListener("pointerdown",resetIdle,{passive:true});
 document.addEventListener("keydown",resetIdle);
-function lockNow(){unlocked=false;hiddenAt=0;stopPoll();authGen++;
- clearTimeout(idleTimer);idleTimer=null;
+document.addEventListener("wheel",resetIdle,{passive:true});
+document.addEventListener("touchmove",resetIdle,{passive:true});
+document.addEventListener("scroll",resetIdle,{passive:true,capture:true});
+function lockNow(){
+ var pending=sync.dirty||sync.saving||!!lsGet(DIRTY_KEY);
+ unlocked=false;unlocking=false;hiddenAt=0;stopPoll();authGen++;
+ clearTimeout(idleTimer);idleTimer=null;clearTimeout(_idleTrail);_idleTrail=null;
  clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);sync.queued=false;
- sync.token=null;sync.refresh=null;sync.known=null;sync.expiresAt=0;
+ sync.token=null;sync.refresh=null;sync.known=null;sync.expiresAt=0;sync.base=null;
+ editId=null;formDirty=false;_formGuard=false;
+ $("fDate").value="";buildSizes();calcTotal();
  $("printArea").innerHTML="";$("list").innerHTML="";$("search").value="";
- $("toast").style.display="none";
+ var st=$("syncStatus");if(st)st.textContent="";
+ $("toast").style.display="none";clearTimeout(_toastTimer);
+ var memData=(pending&&_memOnly[KEY])?_dataCache[KEY]:null;
+ _rawCache={};_dataCache={};_memOnly={};_normSrc=null;_normData=null;_searchCache=new WeakMap();
+ if(memData){/* quota-failed pending data exists only in memory; keep that
+    one copy (DOM/form/base still cleared) or it would be lost on lock */
+  _dataCache[KEY]=memData;_memOnly[KEY]=1;_rawCache[KEY]=JSON.stringify(memData)}
+ if(!pending){lsRemove(KEY);lsRemove(BASE_KEY);_localCorrupt=false}
+ /* Residual risk: with unsynced (dirty) changes, pending data stays in
+    phone storage so it can sync after next unlock — lock is not a wipe
+    in that case. Clean lock above clears local data + base cache. */
  $("app").style.display="none";$("lock").style.display="flex";$("pw").value="";$("pwErr").style.display="none";setTimeout(function(){$("pw").focus()},50)}
 function showApp(){$("lock").style.display="none";$("app").style.display="block";lastIdleReset=0;resetIdle();
- if(!appStarted){appStarted=true;init();renderList()}
- else{renderList();refreshFormAfterSync()}}
+ appStarted=true;init();renderList();
+ if(_pendingWarn){var w=_pendingWarn;_pendingWarn=null;toast(w)}}
 document.addEventListener("visibilitychange",function(){
  if(document.hidden){if(unlocked||unlocking)hiddenAt=Date.now()}
  else{var away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;
@@ -482,12 +574,15 @@ function calcTotal(){var t=0;for(var i=0;i<SIZES.length;i++)t+=qty(i);
  if($("totalQty"))$("totalQty").textContent=t;return t}
 function setItems(items){buildSizes();
  SIZES.forEach(function(size,i){var v=cleanQty(items?items[size]:0);$("q"+i).value=v||""});
- calcTotal();formDirty=false}
+ calcTotal();formDirty=false;_formGuard=false}
 function init(){var a=getLocalData().entries;
  if(a.length){openStock(a[0].id,true);return}
- editId=null;$("fDate").value="2026-12-23";setItems(PREFILL)}
-function newStock(noScroll){editId=null;$("fDate").value=todayIST();setItems({});
- formDirty=true;
+ editId=null;$("fDate").value=todayIST();setItems({})}
+function confirmLeaveForm(what){
+ return !formDirty||confirm("Unsaved changes chhe. Save karya vagar "+what+"? Changes jashe.")}
+function newStock(noScroll){
+ if(!noScroll&&!confirmLeaveForm("navu stock kholvu chhe"))return;
+ editId=null;$("fDate").value=todayIST();setItems({});_formGuard=true;
  if(!noScroll)window.scrollTo({top:0,behavior:"smooth"})}
 function collect(){var items={};SIZES.forEach(function(s,i){items[s]=qty(i)});
  return{id:editId||("s"+Date.now()),date:$("fDate").value||todayIST(),items:items,total:calcTotal()}}
@@ -497,7 +592,7 @@ function validateForm(){
   if(raw!==""&&(!/^\d{1,6}$/.test(raw)||Number(raw)>MAX_QTY)){
    toast(SIZES[i]+" qty barabar nakho (0 thi "+MAX_QTY+")");$("q"+i).focus();$("q"+i).select();return null}}
  return collect()}
-function saveStock(){var c=validateForm();if(!c)return;
+function saveStock(){var c=validateForm();if(!c)return;c.updatedAt=Date.now();
  var a=getLocalData().entries;
  var idIdx=a.findIndex(function(x){return x.id===c.id});
  var dateIdx=a.findIndex(function(x){return x.date===c.date});
@@ -513,9 +608,11 @@ function saveStock(){var c=validateForm();if(!c)return;
  a=a.filter(function(x){return x.id!==c.id&&x.date!==c.date});
  a.unshift(c);
  a=normalizeData({entries:a}).entries;
- store(a);editId=c.id;$("fDate").value=c.date;setItems(c.items);
- renderList();toast("Stock saved ✓")}
-function openStock(id,noScroll){
+ var ok=store(a);editId=c.id;$("fDate").value=c.date;setItems(c.items);
+ renderList();toast(ok?"Phone par saved ✓ Online saving…":
+  "⚠️ Storage full — phone memory ma saved, online saving… Backup lo.")}
+function openStock(id,noScroll,userAction){
+ if(userAction&&!confirmLeaveForm("biju stock kholvu chhe"))return;
  var c=getLocalData().entries.find(function(x){return x.id===id});if(!c)return;
  editId=c.id;$("fDate").value=isValidDate(c.date)?c.date:todayIST();setItems(c.items);
  if(!noScroll)window.scrollTo({top:0,behavior:"smooth"})}
@@ -523,10 +620,11 @@ function deleteStock(id){var cur=getLocalData().entries.find(function(x){return 
  if(!confirm((cur?fmtDate(cur.date)+" · Total "+entryTotal(cur)+"\n":"")+"Aa stock delete karvu chhe?"))return;
  var wasCurrent=editId===id;
  var a=getLocalData().entries.filter(function(x){return x.id!==id});
- store(a);
+ var ok=store(a);
  if(wasCurrent){editId=null;
   if(a.length)openStock(a[0].id,true);else newStock(true)}
- renderList();toast("Deleted")}
+ renderList();toast(ok?"Phone par deleted ✓ Online saving…":
+  "⚠️ Storage full — phone memory ma deleted, online saving… Backup lo.")}
 function fmtDate(d){if(d==null||d==="")return"";d=String(d);var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
 function renderList(){var q=($("search")?$("search").value||"":"").trim().toLowerCase();
  var a=getLocalData().entries.filter(function(c){
@@ -542,14 +640,14 @@ function renderList(){var q=($("search")?$("search").value||"":"").trim().toLowe
 $("list").addEventListener("click",function(e){
  var b=e.target&&e.target.closest?e.target.closest("button[data-act]"):null;
  if(!b||!unlocked)return;var id=b.getAttribute("data-id");
- if(b.getAttribute("data-act")==="open")openStock(id);
+ if(b.getAttribute("data-act")==="open")openStock(id,false,true);
  else if(b.getAttribute("data-act")==="print")printSaved(id);
  else if(b.getAttribute("data-act")==="del")deleteStock(id)});
 function stockText(c){var lines=["*N. G. PLATE DEPO — Plate Stock*","Date: "+fmtDate(c.date),""];
  SIZES.forEach(function(size){lines.push(size+" : "+entryQty(c,size))});
  lines.push("","*Total : "+entryTotal(c)+"*");return lines.join("\n")}
 
-/* ---------- WhatsApp challan image (Issue=red/blue Delivery, Return=green Jama) ----------
+/* ---------- WhatsApp stock image ----------
    Canvas par PNG bane chhe; phone par share sheet (WhatsApp) khule,
    na thay to image download + wa.me text fallback. Print emnu em rahe. */
 function ngFitFont(x,text,maxW,size,weight,family){
@@ -572,155 +670,22 @@ function ngWrap(x,text,maxW,maxLines){
     lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,"")+"…"}
   return lines;
 }
-/* Issue = red/blue DELIVERY CHALLAN book page (photo jevu).
-   Return/Jama green page niche ngChallanCanvas ma emnu em rahe chhe. */
 function ngDeliveryChallanCanvas(d){
-  var W=1200,H=1700,cv=document.createElement("canvas");cv.width=W;cv.height=H;
-  var x=cv.getContext("2d"),RED="#d81f26",BLUE="#1d3fae",PEN="#1b2a8f";
-  var GU="'Noto Sans Gujarati','Shruti','Hind Vadodara',sans-serif";
-  var order=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","2 x 2","Patra","6 x 3"];
-  var label={"2 x 3":"2 x 3","21 x 3":"21 x 3","18 x 3":"18 x 3","15 x 3":"15 x 3",
-    "12 x 3":"12 x 3","9 x 3":"9 x 3","2 x 2":"2 x 2","Patra":"પતરા","6 x 3":"6 x 3"};
-  function qty(s){var n=parseInt(d.items&&d.items[s],10);return isNaN(n)||n<0?0:n}
-  var total=0;order.forEach(function(s){total+=qty(s)});
-  if(d.total!=null&&total===0)total=parseInt(d.total,10)||0;
-  function line(x1,y1,x2,y2,color,w){x.strokeStyle=color;x.lineWidth=w||3;
-    x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()}
-  function fit(text,maxW,size,weight,family){return ngFitFont(x,String(text||""),maxW,size,weight,family)}
-  x.fillStyle="#fdfaf0";x.fillRect(0,0,W,H);
-  x.strokeStyle=BLUE;x.lineWidth=5;x.strokeRect(48,48,W-96,H-96);
-  x.textBaseline="alphabetic";x.textAlign="left";
-  /* top strip */
-  x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
-  x.fillText("DELIVERY CHALLAN",52,76);
-  line(52,86,392,86,RED,3);
-  x.fillStyle=BLUE;x.textAlign="center";fit("॥ શ્રી ગણેશાય નમઃ ॥",340,28,"700",GU);
-  x.fillText("॥ શ્રી ગણેશાય નમઃ ॥",590,76);x.textAlign="left";
-  /* phones with names, top right */
-  x.textAlign="right";x.fillStyle=BLUE;
-  x.font="800 33px Arial,sans-serif";x.fillText("Dipakbhai",1118,74);
-  x.fillText("Mo. 92750 16247",1118,108);
-  x.font="700 30px Arial,sans-serif";x.fillText("Chiragbhai",1118,142);
-  x.font="800 33px Arial,sans-serif";x.fillText("Mo. 75673 27070",1118,176);
-  x.font="700 30px Arial,sans-serif";x.fillText("Ghanshyambhai",1118,210);
-  x.font="800 33px Arial,sans-serif";x.fillText("Mo. 98799 79532",1118,244);
-  x.textAlign="left";
-  /* title */
-  x.fillStyle=RED;fit("N. G. PLATE DEPO",760,92,"900","Arial,sans-serif");
-  x.fillText("N. G. PLATE DEPO",52,168);
-  x.strokeStyle=BLUE;x.lineWidth=3;x.strokeRect(150,188,560,52);
-  x.fillStyle=BLUE;x.textAlign="center";fit("All Types Of Plates, Span Available On Rent",540,31,"700","Arial,sans-serif");
-  x.fillText("All Types Of Plates, Span Available On Rent",430,224);
-  x.textAlign="left";x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
-  x.fillText("135, Gandhinagar Faliyu, Punagam, Surat, Gujarat-395010.",52,282);
-  line(48,300,W-48,300,BLUE,3);
-  /* company GSTIN / PAN row (blank, book jevu) */
-  x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
-  x.fillText("GSTIN :",52,348);
-  x.fillText("PAN No.",650,348);
-  line(48,366,W-48,366,BLUE,3);
-  /* party block left, challan no/date right box */
-  var rows=[["નામ :",d.name],["સાઈટ",d.site],["એડ્રેસ",d.address],
-            ["હસ્તક",d.hastak],["GSTIN No.",d.gstin]];
-  rows.forEach(function(r,i){
-    var y=414+i*52;
-    x.fillStyle=RED;x.font="700 35px "+GU;x.fillText(r[0],52,y);
-    var vx=Math.max(230,52+x.measureText(r[0]).width+22);
-    var v=String(r[1]||"").slice(0,70);
-    x.fillStyle=PEN;fit(v,758-vx,38,"700",GU);x.fillText(v,vx,y);
-    line(vx,y+10,766,y+10,BLUE,2);
-  });
-  line(780,366,780,640,BLUE,3);
-  x.fillStyle=RED;fit("ચલણ નંબર",150,32,"700",GU);x.fillText("ચલણ નંબર",798,452);
-  if(d.no){x.textAlign="right";x.fillStyle=RED;fit(String(d.no),158,64,"900","Arial,sans-serif");
-    x.fillText(String(d.no),1118,458);x.textAlign="left"}
-  line(780,500,W-48,500,BLUE,2);
-  x.fillStyle=RED;fit("તારીખ :",128,34,"700",GU);x.fillText("તારીખ :",798,582);
-  x.fillStyle=PEN;fit(d.dateStr||"",168,38,"700","Arial,sans-serif");
-  x.textAlign="right";x.fillText(d.dateStr||"",1118,582);x.textAlign="left";
-  line(48,640,W-48,640,BLUE,3);
-  /* table header */
-  var top=640,colV=520,colB=700,colS=880,rowH=66,ty=top+56;
-  x.fillStyle=BLUE;x.fillRect(48,top,W-96,56);
-  x.fillStyle="#fff";x.font="700 36px "+GU;x.textAlign="center";
-  x.fillText("વિગત",284,top+40);
-  x.fillText("સાઈઝ",790,top+40);
-  x.fillText("નંગ",1016,top+40);
-  x.textAlign="left";
-  var totalY=ty+rowH*order.length;
-  /* watermark NG in vigat */
-  x.fillStyle="rgba(29,63,174,0.13)";x.font="900 230px Georgia,serif";x.textAlign="center";
-  x.fillText("N",284,ty+205);x.fillText("G",284,ty+400);x.textAlign="left";
-  /* vigat text */
-  x.fillStyle=PEN;x.font="700 37px "+GU;
-  ngWrap(x,d.vigat||"",440,4).forEach(function(ln,i){x.fillText(ln,52,ty+50+i*46)});
-  if(d.madeBy){x.fillStyle=BLUE;var mb="બનાવનાર: "+d.madeBy;
-    fit(mb.slice(0,55),440,28,"700",GU);x.fillText(mb.slice(0,55),52,ty+252)}
-  /* transport red box, bottom of vigat column */
-  var trY=ty+rowH*5;
-  x.strokeStyle=RED;x.lineWidth=4;x.strokeRect(64,trY+8,428,rowH*4-8);
-  x.fillStyle=RED;x.font="700 36px "+GU;x.textAlign="center";
-  x.fillText("ટ્રાન્સપોર્ટ વિગત",278,trY+52);x.textAlign="left";
-  line(64,trY+rowH,492,trY+rowH,RED,3);
-  var tr=[["ગાડી નંબર",d.vehicle],["ડ્રાઈવર નામ",d.driver],["ડ્રાઈવર નંબર",d.driverNo]];
-  tr.forEach(function(r,i){
-    var y=trY+rowH*(i+1);
-    if(i>0)line(64,y,492,y,RED,2);
-    x.fillStyle=RED;x.font="700 31px "+GU;x.fillText(r[0],76,y+44);
-    var rv=String(r[1]||"").slice(0,40);
-    x.fillStyle=PEN;fit(rv,240,38,"700",GU);x.fillText(rv,238,y+44);
-  });
-  line(226,trY+rowH,226,totalY,RED,2);
-  /* size rows */
-  order.forEach(function(s,i){
-    var y=ty+rowH*i;
-    x.fillStyle=BLUE;x.font="800 38px "+GU;x.textAlign="center";
-    x.fillText(label[s],790,y+45);
-    x.fillStyle=PEN;x.font="700 44px Arial,sans-serif";
-    x.fillText(qty(s)?String(qty(s)):"–",1016,y+46);
-    x.textAlign="left";
-  });
-  /* grid */
-  [colV,colB,colS].forEach(function(cx){line(cx,top,cx,totalY+rowH,BLUE,3)});
-  for(var i=0;i<=order.length;i++){
-    var gy=ty+rowH*i;
-    line(i>=5?48:colV,gy,W-48,gy,BLUE,3);
-  }
-  line(48,totalY+rowH,W-48,totalY+rowH,BLUE,3);
-  /* total row */
-  x.fillStyle=RED;x.font="700 42px "+GU;x.textAlign="center";
-  x.fillText("ટોટલ",790,totalY+47);
-  x.fillStyle=PEN;x.font="800 54px Arial,sans-serif";
-  x.fillText(String(total),1016,totalY+50);x.textAlign="left";
-  /* notes 1-4 + declaration */
-  var fy=totalY+rowH+52;
-  var notes=[
-    "નોધ : (૧) તમામ સેન્ટીંગ સામાન ડીલીવરી આપ્યા પછી તમામ જવાબદારી કોન્ટ્રાક્ટરની રહેશે.",
-    "(૨) કોઈપણ સેન્ટીંગ સામાન ખોવાય અથવા તુટી જશે તો તેના રૂપિયા અલગથી આપવાના રહેશે.",
-    "(૩) દર મહિનાની ૧ થી ૧૦ તારીખ સુધીમાં બિલ ચુકવવાનું રહેશે.",
-    "(૪) દર રવિવાર તથા જાહેર રજાએ ઓફિસ બંધ રહેશે."
-  ];
-  x.fillStyle=BLUE;
-  notes.forEach(function(n,i){fit(n,1040,32,"700",GU);x.fillText(n,72,fy+i*44)});
-  var declare="હું નીચે સહી કરનાર લખી આપું છું કે મને નંગ......"+total+"...... મળેલ છે.";
-  fit(declare,612,32,"700",GU);x.fillText(declare,72,fy+4*44+8);
-  /* footer */
-  x.fillStyle=RED;x.textAlign="right";fit("For, N. G. PLATE DEPO",392,38,"800","Arial,sans-serif");
-  x.fillText("For, N. G. PLATE DEPO",1118,fy+4*44+8);x.textAlign="left";
-  var sy=H-64;
-  x.font="700 38px "+GU;x.fillText("લેનારની સહી",72,sy);
-  x.textAlign="center";x.font="800 46px "+GU;x.fillText("આભાર.....",600,sy);
-  x.textAlign="right";x.font="800 40px Arial,sans-serif";
-  x.fillText("Proprietor",1118,sy);x.textAlign="left";
-  return cv;
+  /* Stock page: delivery/transport path must never render here. */
+  return ngChallanCanvas(Object.assign({},d||{},{kind:"stock",
+   vehicle:"",driver:"",driverNo:""}));
 }
 function ngChallanCanvas(d){
-  if(!d.isReturn&&d.kind!=="stock"&&!d.topLabel)return ngDeliveryChallanCanvas(d);
+  /* Stock only: force stock kind and strip transport fields so this
+     canvas can never render a delivery/transport page. */
+  d=Object.assign({},d||{},{kind:"stock",vehicle:"",driver:"",driverNo:"",
+   hastak:"",gstin:"",madeBy:"",isReturn:false});
+  if(!d.topLabel)d.topLabel="સ્ટોક";
   var W=1200,H=1540,cv=document.createElement("canvas");cv.width=W;cv.height=H;
   var x=cv.getContext("2d"),GREEN="#128a43",DARK="#0d6e34",PEN="#1b2a8f",RED="#d81f26";
   var GU="'Noto Sans Gujarati','Shruti','Hind Vadodara',sans-serif";
-  var isStock=d.kind==="stock";
-  var order=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","2 x 2","Patra","6 x 3"];
+  var isStock=true;
+  var order=SIZES.slice();
   var label={"2 x 3":"2x3","21 x 3":"21x3","18 x 3":"18x3","15 x 3":"15x3",
     "12 x 3":"12x3","9 x 3":"9x3","2 x 2":"2x2","Patra":"પતરા","6 x 3":"6x3"};
   function qty(s){var n=parseInt(d.items&&d.items[s],10);return isNaN(n)||n<0?0:n}
@@ -743,7 +708,7 @@ function ngChallanCanvas(d){
   x.fillText("N. G. PLATE DEPO",64,178);
   x.strokeStyle=GREEN;x.lineWidth=3;
   x.beginPath();x.moveTo(52,212);x.lineTo(W-52,212);x.stroke();
-  /* naam / site / challan no / date */
+  /* naam / site / date */
   x.fillStyle=GREEN;x.font="700 38px "+GU;
   x.fillText("નામ",58,282);
   x.fillStyle=PEN;
@@ -789,7 +754,7 @@ function ngChallanCanvas(d){
   x.fillStyle=GREEN;x.font="700 29px "+GU;
   extra.slice(0,3).forEach(function(ln,i){
     ngFitFont(x,ln.slice(0,55),440,27,"700",GU);x.fillText(ln.slice(0,55),56,ty+284+i*34)});
-  /* transport block (rows 5..8 of left side) — stock ma nahi, clean page */
+  /* stock page: no transport block, no middle lines — clean page */
   var trY=ty+rowH*5;
   if(!isStock){
   x.fillStyle=GREEN;x.font="700 36px "+GU;x.textAlign="center";
@@ -875,7 +840,7 @@ function ngShareChallanImage(d,text,filename){
   },"image/png");
 }
 
-/* ---------- PDF share: ej challan page image PDF ma (koi library nahi) ----------
+/* ---------- PDF share: ej stock page image PDF ma (koi library nahi) ----------
    Canvas na pixels RGB ma lai, FlateDecode stream thi PDF banave chhe. */
 function ngZlibStored(data){
   var out=[0x78,0x01],pos=0;
@@ -973,9 +938,11 @@ function stockImageData(c){
   declare:"કુલ ...."+entryTotal(c)+".... નંગ સ્ટોક છે.",
   signLabel:"ચેક કરનારની સહી."
  },filename:"NG-Stock-"+c.date+".png"}}
-function shareWhatsApp(){var c=validateForm();if(!c)return;
+function confirmUnsavedShare(){
+ return !formDirty||confirm("Unsaved changes chhe — share/print ma dekhase pan saved nathi. Continue?")}
+function shareWhatsApp(){var c=validateForm();if(!c||!confirmUnsavedShare())return;
  var a=stockImageData(c);ngShareChallanImage(a.d,stockText(c),a.filename)}
-function sharePdf(){var c=validateForm();if(!c)return;
+function sharePdf(){var c=validateForm();if(!c||!confirmUnsavedShare())return;
  var a=stockImageData(c);ngShareChallanPdf(a.d,stockText(c),a.filename)}
 function paperHTML(c){var rows=SIZES.map(function(s){
  return '<tr><td>'+esc(s==="Patra"?"Patra · પતરા":s)+'</td><td style="text-align:center">'+entryQty(c,s)+'</td></tr>'}).join("");
@@ -986,7 +953,7 @@ function paperHTML(c){var rows=SIZES.map(function(s){
  '<tr class="total"><td>Total · ટોટલ</td><td style="text-align:center">'+entryTotal(c)+'</td></tr></table>'+
  '<div class="sign"><span>Checked by</span><span>Signature</span></div></div>'}
 function doPrint(c){$("printArea").innerHTML=paperHTML(c);window.print()}
-function printCurrent(){var c=validateForm();if(c)doPrint(c)}
+function printCurrent(){var c=validateForm();if(c&&confirmUnsavedShare())doPrint(c)}
 function printSaved(id){var c=getLocalData().entries.find(function(x){return x.id===id});if(c)doPrint(c)}
 
 function downloadBackup(){
@@ -1006,7 +973,7 @@ function restoreBackup(input){
   try{
    var d=JSON.parse(r.result);
    if(!d||d.app!=="ng-stock"||d.version!==1||!Array.isArray(d.stock)||
-    !d.stock.length||d.stock.length>10000)throw 0;
+    d.stock.length>10000)throw 0;
    var valid=d.stock.every(function(e){
     return e&&typeof e==="object"&&!Array.isArray(e)&&isValidDate(e.date)&&
      e.items&&typeof e.items==="object"&&!Array.isArray(e.items)&&
@@ -1018,18 +985,27 @@ function restoreBackup(input){
       return v==null||(Number(v)>=0&&Number(v)<=MAX_QTY)})});
    if(!valid)throw 0;
    var entries=normalizeData({entries:d.stock}).entries;
-   if(!entries.length)throw 0;
-   if(!confirm("Backup ma "+entries.length+" date nu stock chhe."+
+   if(!confirm(entries.length?
+    "Backup ma "+entries.length+" date nu stock chhe."+
     (entries.length<d.stock.length?" ("+(d.stock.length-entries.length)+" duplicate date kadhi nakhya.)":"")+
-    "\nRestore karvathi e date no data badlai jashe. Continue?"))return;
-   /* Empty base: restored entries win and entries deleted online
-      since the backup come back, without deleting other members'
-      newer entries that are not in the backup. */
+    "\nRestore karvathi e date no data badlai jashe. Bija date nu stock emnu em rehse. Continue?":
+    "Backup khali chhe (0 date). Restore karvathi kai delete nahi thay, bija date nu stock emnu em rehse. Continue?"))return;
+   /* Restored entries are a fresh edit (updatedAt=now) merged over the
+      current local list, so other dates stay visible immediately and
+      are not wiped. Empty base + newer-wins merge lets restored dates
+      win online and brings back entries deleted since the backup,
+      without deleting other members' newer entries. */
+   var now=Date.now();
+   entries.forEach(function(e){e.updatedAt=now});
+   var merged=getLocalData().entries.filter(function(e){
+    return !entries.some(function(r){return r.date===e.date})}).concat(entries);
+   merged=normalizeData({entries:merged}).entries;
    sync.base=emptyData();persistBase();
-   store(entries);
-   editId=null;
-   if(entries.length)openStock(entries[0].id,true);else newStock(true);
-   renderList();toast("Backup restore thayu ✓");
+   var ok=store(merged);
+   if(entries.length){editId=null;openStock(entries[0].id,true)}
+   renderList();toast(!ok?"⚠️ Storage full — phone memory ma restore, online saving… Backup lo.":
+    entries.length?"Backup restore thayu — phone par saved ✓ Online saving…":
+    "Khali backup restore thayu — kai delete nahi thayu. Phone par saved ✓ Online saving…");
   }catch(e){alert("Aa file NG Stock backup nathi.")}
   finally{input.value=""}};
  r.readAsText(f)}
