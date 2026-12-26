@@ -202,7 +202,19 @@ function restFetch(path,options,retried){
 function parseRows(t){var j;try{j=JSON.parse(t||"[]")}catch(e){throw new Error("online")}
  if(!Array.isArray(j))throw new Error("online");return j}
 /* Malformed remote row: reject it whole, keep local data untouched. */
-function validRemoteData(d){return !!d&&typeof d==="object"&&!Array.isArray(d)&&Array.isArray(d.entries)}
+function validRemoteData(d){
+ if(!d||typeof d!=="object"||Array.isArray(d)||!Array.isArray(d.entries))return false;
+ /* Entry-level garbage must also reject the row whole: normalizing it
+    would silently wipe/replace local stock (e.g. entries:[null] -> []). */
+ return d.entries.every(function(e){
+  if(!e||typeof e!=="object"||Array.isArray(e))return false;
+  if(!isValidDate(e.date))return false;
+  if(!e.items||typeof e.items!=="object"||Array.isArray(e.items))return false;
+  for(var i=0;i<SIZES.length;i++){var v=e.items[SIZES[i]];
+   if(v!==undefined&&(typeof v!=="number"||!isFinite(v)||v<0||v>MAX_QTY))return false}
+  if(e.updatedAt!=null&&(typeof e.updatedAt!=="number"||!isFinite(e.updatedAt)||e.updatedAt<=0))return false;
+  if(e.id!=null&&typeof e.id!=="string"&&typeof e.id!=="number")return false;
+  return true})}
 function remoteData(row){if(!row||typeof row!=="object"||Array.isArray(row)||!validRemoteData(row.data))
   throw new Error("malformed");return normalizeData(row.data)}
 function fetchRow(){
@@ -550,6 +562,9 @@ function lockNow(){
  $("toast").style.display="none";clearTimeout(_toastTimer);
  var memData=(pending&&_memOnly[KEY])?_dataCache[KEY]:null;
  _rawCache={};_dataCache={};_memOnly={};_normSrc=null;_normData=null;_searchCache=new WeakMap();
+ /* Warning dedup must not survive lock, or the same conflict after
+    re-login would resolve silently with no warning. */
+ _warnSigs={};_pendingWarn=null;_warnStatus=null;_dupWarnSig="";
  if(memData){/* quota-failed pending data exists only in memory; keep that
     one copy (DOM/form/base still cleared) or it would be lost on lock */
   _dataCache[KEY]=memData;_memOnly[KEY]=1;_rawCache[KEY]=JSON.stringify(memData)}
