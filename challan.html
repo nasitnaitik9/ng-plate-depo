@@ -216,7 +216,10 @@ function nextNo(t){t=t||type;var a=load(),m=0;a.forEach(function(c){
  var ct=c.type==="Return"?"Return":"Issue";if(ct!==t)return;
  var n=parseInt(c.no,10);if(n>m)m=n});return m+1}
 var _toastTimer=null;
-function toast(m){if(!unlocked&&!unlocking)return;var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);
+function toast(m){if(!unlocked&&!unlocking)return;
+ /* A success toast must never mask the storage-full warning. */
+ if(persistenceBroken()&&!/storage full/i.test(m))m="Storage full! Data save nathi thayu. Backup download karo.";
+ var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(_toastTimer);
  _toastTimer=setTimeout(function(){t.style.display="none"},2200)}
 /* lock */
 
@@ -283,6 +286,10 @@ function createRow(data){
   var rows=JSON.parse(t||"[]");if(!rows.length)throw new Error("create empty");
   return rows[0]})})}
 function patchRow(data,known){
+ /* Last line of defence: never overwrite the shared online row while
+    phone storage is blocked, even if quota broke after pushSync started
+    (e.g. during its fetch) and local data is now empty/tiny in memory. */
+ if(persistenceBroken()&&!retryPersistence())return Promise.reject(new Error("storage-blocked"));
  var path="/rest/v1/app_state?id=eq."+ROW_ID+"&select=data,updated_at"+(known?"&updated_at=eq."+encodeURIComponent(known):"");
  return restFetch(path,{method:"PATCH",headers:{"Prefer":"return=representation"},
   body:JSON.stringify({data:data})})
@@ -434,6 +441,10 @@ function pushSync(immediate){
  }).catch(function(e){
   if(epoch!==sync.epoch){sync.saving=false;sync.queued=false;return false}
   sync.saving=false;sync.queued=false;setDirty(true);
+  if(e&&e.message==="storage-blocked"){warnPersistence();
+   clearTimeout(sync.retryTimer);
+   sync.retryTimer=setTimeout(function(){if(sync.token&&unlocked)pushSync(false)},15000);
+   return false}
   if(e&&e.message==="session"){if(unlocked){sessionExpired();return false}throw e}
   setSyncStatus("Online save nahi thayu. Internet check karo, automatic fari try thase.");
   toast("Online save failed. Internet ave etle automatic save thase.");
@@ -1320,6 +1331,7 @@ function restoreCapProblem(d){
  return ""}
 function restoreBackup(input){
  if(!unlocked){input.value="";return}
+ var epoch=sync.epoch; /* a restore started before Lock must not finish after it, even after re-unlock */
  if(persistenceBroken()&&!retryPersistence()){warnPersistence();
   alert("Phone storage full chhe. Pehla backup download kari jagya khali karo — restore bandh chhe.");
   input.value="";return}
@@ -1328,7 +1340,7 @@ function restoreBackup(input){
  var r=new FileReader();
  r.onerror=function(){alert("File read nahi thai. Fari try karo.");input.value=""};
  r.onload=function(){
-  if(!unlocked){input.value="";return}
+  if(!unlocked||epoch!==sync.epoch){input.value="";return}
   try{var d=JSON.parse(r.result);
    if(!d||d.app!=="ng-challan"||d.version!==1||!Array.isArray(d.challans)||!Array.isArray(d.parties))throw 0;
    var cap=restoreCapProblem(d);
@@ -1342,7 +1354,7 @@ function restoreBackup(input){
     !confirm(newTotal===0?"Backup khali chhe! Restore karvathi badho data bhusai jashe. Kharekhar continue?"
      :"Backup atyar na data karta adadha thi pan ochhu chhe ("+newTotal+" vs "+curTotal+
       " record). Restore karvathi ghano data jashe. Kharekhar continue?")){input.value="";return}
-   if(!unlocked){input.value="";return}
+   if(!unlocked||epoch!==sync.epoch){input.value="";return}
    if(persistenceBroken()&&!retryPersistence()){warnPersistence();
     alert("Phone storage full chhe — restore bandh karyu.");input.value="";return}
    /* Restore replaces the online data too: records other members added
