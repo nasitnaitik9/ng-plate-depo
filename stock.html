@@ -211,7 +211,7 @@ function validRemoteData(d){
   if(!isValidDate(e.date))return false;
   if(!e.items||typeof e.items!=="object"||Array.isArray(e.items))return false;
   for(var i=0;i<SIZES.length;i++){var v=e.items[SIZES[i]];
-   if(v!==undefined&&(typeof v!=="number"||!isFinite(v)||v<0||v>MAX_QTY))return false}
+   if(v!==undefined&&(typeof v!=="number"||!Number.isInteger(v)||v<0||v>MAX_QTY))return false}
   if(e.updatedAt!=null&&(typeof e.updatedAt!=="number"||!isFinite(e.updatedAt)||e.updatedAt<=0))return false;
   if(e.id!=null&&typeof e.id!=="string"&&typeof e.id!=="number")return false;
   return true})}
@@ -358,8 +358,14 @@ function pushSync(immediate){
      if(!saved2)throw new Error("conflict");return saved2})})});
  }).then(function(saved){
   sync.saving=false;
-  /* Locked while saving: completion must not repopulate DOM/local/base. */
-  if(gen!==authGen||!unlocked)return false;
+  /* Locked while saving: completion must not repopulate DOM/local/base.
+     Unlocking is allowed: loadRemote pushes offline changes before
+     unlocked=true, and that completion must clear dirty/base/known or
+     polling stays blocked. If a newer session queued a push while this
+     save was in flight, run it now instead of dropping it. */
+  if(gen!==authGen||(!unlocked&&!unlocking)){
+   if(sync.queued&&sync.token&&(unlocked||unlocking)){sync.queued=false;pushSync(false)}
+   return false}
   sync.known=saved.updated_at;sync.errorShown=false;
   var data=remoteData(saved);
   var current=getLocalData();
@@ -369,7 +375,7 @@ function pushSync(immediate){
    var mergedLocal=mergeData(snapshot,current,data,false);
    setLocalData(mergedLocal);sync.base=clone(data);persistBase();
    setDirty(true);clearTimeout(sync.pushTimer);sync.queued=false;
-   renderAll();
+   if(unlocked)renderAll();
    return pushSync(false)}
   var changed=JSON.stringify(data)!==JSON.stringify(current);
   applyData(data,changed&&unlocked);setDirty(false);
@@ -378,8 +384,10 @@ function pushSync(immediate){
    "⚠️ Conflict hatu — latest rakhyu, online saved ✓":"Online saved ✓ Badha members ne same dekhay chhe.");
   return true;
  }).catch(function(e){
-  sync.saving=false;sync.queued=false;setDirty(true);
-  if(gen!==authGen||!unlocked)return false;
+  sync.saving=false;var wasQueued=sync.queued;sync.queued=false;setDirty(true);
+  if(gen!==authGen||(!unlocked&&!unlocking)){
+   if(wasQueued&&sync.token&&(unlocked||unlocking))pushSync(false);
+   return false}
   if(isSessionError(e)&&unlocked){sessionExpired();return false}
   if(e&&e.message==="malformed"){
    setSyncStatus("⚠️ Online data kharab chhe — phone nu data safe chhe, online save atkyu chhe.");
@@ -433,7 +441,7 @@ function isValidDate(d){
  if(typeof d!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
  var p=d.split("-"),dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
  return dt.getUTCFullYear()===+p[0]&&dt.getUTCMonth()===+p[1]-1&&dt.getUTCDate()===+p[2]}
-var MAX_QTY=999999;
+var MAX_QTY=99999;
 function cleanQty(v){var n=Number(v);return isFinite(n)&&n>0?Math.min(MAX_QTY,Math.floor(n)):0}
 function entryQty(c,size){return cleanQty(c&&c.items?c.items[size]:0)}
 function entryTotal(c){var t=0;SIZES.forEach(function(size){t+=entryQty(c,size)});return t}
@@ -554,6 +562,7 @@ function lockNow(){
  unlocked=false;unlocking=false;hiddenAt=0;stopPoll();authGen++;
  clearTimeout(idleTimer);idleTimer=null;clearTimeout(_idleTrail);_idleTrail=null;
  clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);sync.queued=false;
+ for(var dk in _debTimers)clearTimeout(_debTimers[dk]);_debTimers={};
  sync.token=null;sync.refresh=null;sync.known=null;sync.expiresAt=0;sync.base=null;
  editId=null;formDirty=false;_formGuard=false;
  $("fDate").value="";buildSizes();calcTotal();
@@ -604,7 +613,7 @@ function collect(){var items={};SIZES.forEach(function(s,i){items[s]=qty(i)});
 function validateForm(){
  if(!isValidDate($("fDate").value)){toast("Date barabar nakho");$("fDate").focus();return null}
  for(var i=0;i<SIZES.length;i++){var raw=String($("q"+i).value).trim();
-  if(raw!==""&&(!/^\d{1,6}$/.test(raw)||Number(raw)>MAX_QTY)){
+  if(raw!==""&&(!/^\d{1,5}$/.test(raw)||Number(raw)>MAX_QTY)){
    toast(SIZES[i]+" qty barabar nakho (0 thi "+MAX_QTY+")");$("q"+i).focus();$("q"+i).select();return null}}
  return collect()}
 function saveStock(){var c=validateForm();if(!c)return;c.updatedAt=Date.now();
@@ -627,13 +636,15 @@ function saveStock(){var c=validateForm();if(!c)return;c.updatedAt=Date.now();
  renderList();toast(ok?"Phone par saved ✓ Online saving…":
   "⚠️ Storage full — phone memory ma saved, online saving… Backup lo.")}
 function openStock(id,noScroll,userAction){
- if(userAction&&!confirmLeaveForm("biju stock kholvu chhe"))return;
  var c=getLocalData().entries.find(function(x){return x.id===id});if(!c)return;
+ if(userAction&&!confirmLeaveForm("biju stock kholvu chhe"))return;
  editId=c.id;$("fDate").value=isValidDate(c.date)?c.date:todayIST();setItems(c.items);
  if(!noScroll)window.scrollTo({top:0,behavior:"smooth"})}
 function deleteStock(id){var cur=getLocalData().entries.find(function(x){return x.id===id});
- if(!confirm((cur?fmtDate(cur.date)+" · Total "+entryTotal(cur)+"\n":"")+"Aa stock delete karvu chhe?"))return;
  var wasCurrent=editId===id;
+ if(!confirm((cur?fmtDate(cur.date)+" · Total "+entryTotal(cur)+"\n":"")+
+  (wasCurrent&&formDirty?"Unsaved form changes pan jashe.\n":"")+
+  "Aa stock delete karvu chhe?"))return;
  var a=getLocalData().entries.filter(function(x){return x.id!==id});
  var ok=store(a);
  if(wasCurrent){editId=null;
@@ -641,7 +652,7 @@ function deleteStock(id){var cur=getLocalData().entries.find(function(x){return 
  renderList();toast(ok?"Phone par deleted ✓ Online saving…":
   "⚠️ Storage full — phone memory ma deleted, online saving… Backup lo.")}
 function fmtDate(d){if(d==null||d==="")return"";d=String(d);var p=d.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
-function renderList(){var q=($("search")?$("search").value||"":"").trim().toLowerCase();
+function renderList(){if(!unlocked)return;var q=($("search")?$("search").value||"":"").trim().toLowerCase();
  var a=getLocalData().entries.filter(function(c){
   return !q||searchText(c,"s",[c.date,fmtDate(c.date),entryTotal(c)].concat(
    SIZES.map(function(size){return entryQty(c,size)}))).indexOf(q)>=0});
@@ -668,6 +679,7 @@ function stockText(c){var lines=["*N. G. PLATE DEPO — Plate Stock*","Date: "+f
 function ngFitFont(x,text,maxW,size,weight,family){
   var s=size;
   while(s>10){x.font=weight+" "+s+"px "+family;if(x.measureText(text).width<=maxW)break;s-=2}
+  x.font=weight+" "+s+"px "+family;
   return s;
 }
 function ngWrap(x,text,maxW,maxLines){
@@ -711,7 +723,7 @@ function ngChallanCanvas(d){
   x.textBaseline="alphabetic";
   /* header */
   x.fillStyle=GREEN;x.textAlign="left";
-  x.font="700 36px "+GU;x.fillText(d.topLabel||(d.isReturn?"જમા ચલણ":"ઈસ્યુ ચલણ"),58,82);
+  ngFitFont(x,d.topLabel||(d.isReturn?"જમા ચલણ":"ઈસ્યુ ચલણ"),280,36,"700",GU);x.fillText(d.topLabel||(d.isReturn?"જમા ચલણ":"ઈસ્યુ ચલણ"),58,82);
   x.textAlign="center";ngFitFont(x,"॥ શ્રી ગણેશાય નમઃ ॥",380,30,"700",GU);
   x.fillText("॥ શ્રી ગણેશાય નમઃ ॥",540,82);
   x.textAlign="right";x.font="800 35px Arial,sans-serif";
@@ -735,13 +747,13 @@ function ngChallanCanvas(d){
   if(d.no){x.fillStyle=RED;x.textAlign="right";
     ngFitFont(x,String(d.no),isStock?320:262,68,"900","Arial,sans-serif");
     x.fillText(String(d.no),1112,286);x.textAlign="left"}
-  x.fillStyle=GREEN;x.font="700 36px "+GU;
+  x.fillStyle=GREEN;ngFitFont(x,"સાઈટ એડ્રેસ",188,36,"700",GU);
   x.fillText("સાઈટ એડ્રેસ",58,344);
   var site=[d.site,d.address].filter(Boolean).join(", ").slice(0,70);
   x.fillStyle=PEN;ngFitFont(x,site,isStock?470:442,36,"700",GU);
   x.fillText(site,252,344);
   x.beginPath();x.moveTo(252,354);x.lineTo(690,354);x.stroke();
-  x.fillStyle=GREEN;x.font="700 34px "+GU;
+  x.fillStyle=GREEN;ngFitFont(x,"તારીખ",165,34,"700",GU);
   if(!isStock)x.fillText("ચલણ નં.",730,324);
   x.fillText("તારીખ",730,366);
   x.fillStyle=PEN;x.font="700 38px Arial,sans-serif";
@@ -812,16 +824,16 @@ function ngChallanCanvas(d){
   /* footer */
   var fy=totalY+rowH;
   x.fillStyle=GREEN;x.fillRect(52,fy,590,62);
-  x.fillStyle="#fff";x.font="700 34px "+GU;
+  x.fillStyle="#fff";ngFitFont(x,"તુટફાટ થયેલ માલ જમા થશે નહી.",550,34,"700",GU);
   x.fillText("તુટફાટ થયેલ માલ જમા થશે નહી.",72,fy+43);
   x.fillStyle=GREEN;x.textAlign="right";ngFitFont(x,"For, N. G. PLATE DEPO",440,40,"800","Arial,sans-serif");
   x.fillText("For, N. G. PLATE DEPO",1112,fy+45);x.textAlign="left";
-  x.font="700 33px "+GU;
+  ngFitFont(x,"દર રવિવારે તથા જાહેર રજાએ ઓફિસ બંધ રહેશે.",1040,33,"700",GU);
   x.fillText("દર રવિવારે તથા જાહેર રજાએ ઓફિસ બંધ રહેશે.",72,fy+118);
   var declare=d.declare||("હું નીચે સહી કરનાર લખી આપું છું કે ...."+total+".... નંગ "+
     (d.isReturn?"જમા કરાવેલ છે.":"મળેલ છે."));
   ngFitFont(x,declare,isStock?740:700,33,"700",GU);x.fillText(declare,72,fy+172);
-  x.font="700 34px "+GU;
+  ngFitFont(x,d.signLabel||(d.isReturn?"જમા કરાવનારની સહી.":"લેનારની સહી."),700,34,"700",GU);
   x.fillText(d.signLabel||(d.isReturn?"જમા કરાવનારની સહી.":"લેનારની સહી."),72,fy+300);
   x.font="800 40px Arial,sans-serif";x.textAlign="right";
   x.fillText("Proprietor",1112,fy+300);x.textAlign="left";
@@ -967,7 +979,17 @@ function paperHTML(c){var rows=SIZES.map(function(s){
  '<table><tr><th>Size · સાઈઝ</th><th style="text-align:center">Qty · નંગ</th></tr>'+rows+
  '<tr class="total"><td>Total · ટોટલ</td><td style="text-align:center">'+entryTotal(c)+'</td></tr></table>'+
  '<div class="sign"><span>Checked by</span><span>Signature</span></div></div>'}
-function doPrint(c){$("printArea").innerHTML=paperHTML(c);window.print()}
+var _printSetAt=0;
+function doPrint(c){_printSetAt=Date.now();$("printArea").innerHTML=paperHTML(c);window.print()}
+/* Browser-menu print must not reuse a stale saved-entry page: refresh
+   from the current form (silently), or clear if the form is invalid. */
+window.addEventListener("beforeprint",function(){
+ if(!unlocked||Date.now()-_printSetAt<1000)return;
+ var ok=isValidDate($("fDate").value);
+ for(var i=0;ok&&i<SIZES.length;i++){var raw=String($("q"+i).value).trim();
+  if(raw!==""&&!/^\d{1,5}$/.test(raw))ok=false}
+ $("printArea").innerHTML=ok?paperHTML(collect()):""});
+window.addEventListener("afterprint",function(){$("printArea").innerHTML="";_printSetAt=0});
 function printCurrent(){var c=validateForm();if(c&&confirmUnsavedShare())doPrint(c)}
 function printSaved(id){var c=getLocalData().entries.find(function(x){return x.id===id});if(c)doPrint(c)}
 
@@ -985,6 +1007,7 @@ function restoreBackup(input){
  var r=new FileReader();
  r.onerror=function(){input.value="";alert("Aa file NG Stock backup nathi.")};
  r.onload=function(){
+  if(!unlocked){input.value="";return}
   try{
    var d=JSON.parse(r.result);
    if(!d||d.app!=="ng-stock"||d.version!==1||!Array.isArray(d.stock)||
@@ -995,7 +1018,7 @@ function restoreBackup(input){
      Object.keys(e.items).every(function(k){
       var v=e.items[k];
       return (typeof v==="number"&&Number.isInteger(v))||
-       (typeof v==="string"&&/^\d{1,6}$/.test(v.trim()))})&&
+       (typeof v==="string"&&/^\d{1,5}$/.test(v.trim()))})&&
      SIZES.every(function(size){var v=e.items[size];
       return v==null||(Number(v)>=0&&Number(v)<=MAX_QTY)})});
    if(!valid)throw 0;
@@ -1003,7 +1026,7 @@ function restoreBackup(input){
    if(!confirm(entries.length?
     "Backup ma "+entries.length+" date nu stock chhe."+
     (entries.length<d.stock.length?" ("+(d.stock.length-entries.length)+" duplicate date kadhi nakhya.)":"")+
-    "\nRestore karvathi e date no data badlai jashe. Bija date nu stock emnu em rehse. Continue?":
+    "\nRestore karvathi e date no data badlai jashe. Bija date nu stock emnu em rehse."+(formDirty?"\nUnsaved form changes jashe.":"")+" Continue?":
     "Backup khali chhe (0 date). Restore karvathi kai delete nahi thay, bija date nu stock emnu em rehse. Continue?"))return;
    /* Restored entries are a fresh edit (updatedAt=now) merged over the
       current local list, so other dates stay visible immediately and

@@ -29,7 +29,9 @@ button:focus-visible{outline:3px solid #e8c85a;outline-offset:2px}
 .head p{margin:2px 0 0;color:#c6cbe8;font-size:12.5px}
 .card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .card h2{margin:0 0 12px;font-size:16px;color:#1b2a6b}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid>*{min-width:0}
+.head>div{min-width:0}
 .grid .full{grid-column:1/-1}
 label{font-size:12.5px;font-weight:700;color:#556;display:block;margin:0 0 5px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -42,13 +44,13 @@ td.sz{font-weight:900;width:55%}
 td input{padding:10px;text-align:center;font-weight:800}
 tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 .item{border:1.5px solid #e3e6f5;border-radius:14px;padding:12px;margin-bottom:10px}
-.item .t{font-weight:900}
-.item .m{color:#667;font-size:13px;margin-top:2px}
+.item .t{font-weight:900;overflow-wrap:anywhere}
+.item .m{color:#667;font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .rowbtns{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
 .rowbtns button{grid-column:span 2;min-width:0;padding:10px 2px;border-radius:10px;border:0;font-weight:800;font-size:12.5px;cursor:pointer;background:#eef0fa;color:#1b2a6b;overflow-wrap:anywhere}
 .rowbtns button:nth-child(4),.rowbtns button:nth-child(5){grid-column:span 3}
 .rowbtns .del{background:#fdecec;color:#b3261e}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#141a33;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100vw - 24px);text-align:center;overflow-wrap:anywhere;background:#141a33;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .empty{color:#889;text-align:center;padding:18px 0}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .tabs button{padding:14px;border-radius:14px;border:1.5px solid #39437a;background:#161e42;color:#c6cbe8;font-size:16px;font-weight:800;cursor:pointer}
@@ -60,8 +62,8 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 .pdrop .opt{padding:12px 14px;border-bottom:1px solid #eef0fa;cursor:pointer}
 .pdrop .opt:last-child{border-bottom:0}
 .pdrop .opt:active{background:#fdf6dd}
-.pdrop .opt .n{font-weight:900}
-.pdrop .opt .d{color:#667;font-size:13px;margin-top:2px}
+.pdrop .opt .n{font-weight:900;overflow-wrap:anywhere}
+.pdrop .opt .d{color:#667;font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .pdrop .hint{padding:12px 14px;color:#667;font-size:14px}
 .rowbtns3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px;margin-top:10px}
 .rowbtns3 button{min-width:0;overflow-wrap:anywhere;padding:11px 4px;border-radius:10px;border:0;font-weight:800;font-size:14px;cursor:pointer;background:#eef0fa;color:#1b2a6b}
@@ -111,7 +113,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <button id="typeIssue" class="on" onclick="setType('Issue')">Issue · આપ્યા</button>
 <button id="typeReturn" onclick="setType('Return')">Return · પાછા આવ્યા</button></div>
 <div class="grid">
-<div><label for="fNo">Challan No. · ચલણ નંબર</label><input id="fNo" inputmode="numeric" maxlength="20" autocomplete="off" oninput="updateChallanHeading()"></div>
+<div><label for="fNo">Challan No. · ચલણ નંબર</label><input id="fNo" inputmode="numeric" maxlength="20" autocomplete="off" oninput="challanNoInput()"></div>
 <div><label for="fDate">Date · તારીખ</label><input id="fDate" type="date"></div>
 <div class="full"><label for="fParty">Party Name · નામ</label><div class="pwrap"><input id="fParty" maxlength="120" placeholder="Party nu naam lakho ke select karo" autocomplete="off" oninput="debounce('pdrop',partyInput)" onfocus="partyDrop()"><button type="button" class="parrow" onclick="togglePartyDrop(event)" aria-label="Saved parties">▾</button><div id="partyDrop" class="pdrop"></div></div></div>
 <div class="full"><label for="fSite">Site · સાઈટ</label><input id="fSite" maxlength="200" autocomplete="off" placeholder="Site"></div>
@@ -152,7 +154,7 @@ tr.total td{background:#fdf6dd;font-weight:900;font-size:17px}
 <div><label for="pGstin">GSTIN / Mobile</label><input id="pGstin" maxlength="30" autocomplete="off" autocapitalize="characters"></div>
 </div>
 <button class="btn gold" onclick="savePartyForm()">💾 Save Party</button>
-<button class="btn light" onclick="clearPartyForm()">+ New Party</button>
+<button class="btn light" onclick="confirmClearPartyForm()">+ New Party</button>
 </div>
 <div class="card"><h2>Saved Parties · સેવ કરેલી પાર્ટી</h2>
 <input id="pSearch" maxlength="120" autocomplete="off" placeholder="Search party / site / mobile" oninput="debounce('plist',renderParties)" style="margin-bottom:12px">
@@ -194,7 +196,7 @@ function removeLocal(key,quiet){try{localStorage.removeItem(key);delete _persist
 /* Retry the critical writes; only unblocks push/restore if they now succeed. */
 function retryPersistence(){if(!persistenceBroken())return true;
  storeCached(KEY,load(),true);storeCached(PKEY,loadParties(),true);
- if(sync.base)persistBase(true);
+ if(sync.base)persistBase(true);else{_baseCache=null;_baseCacheSet=true;removeLocal(BASE_KEY,true)}
  if(sync.dirty)writeLocal(DIRTY_KEY,"1",true);else removeLocal(DIRTY_KEY,true);
  if(sync.forceReplace)writeLocal(FORCE_KEY,"1",true);else removeLocal(FORCE_KEY,true);
  return !persistenceBroken()}
@@ -550,9 +552,10 @@ function mergeData(base,local,remote,preferRemote){
   (local.challans.length+local.parties.length)>0&&
   (remote.challans.length+remote.parties.length)>0);
  return{challans:challans,parties:dedup}}
-var autoNo=null;
+var autoNo=null,manualNo=false;
+function challanNoInput(){manualNo=true;updateChallanHeading()}
 function renderAll(){if(!unlocked&&!unlocking)return;$("partyDrop").style.display="none";renderList();if($("tabParty").style.display!=="none")renderParties();
- if(!editId&&(!$("fNo").value||String($("fNo").value)===String(autoNo))){autoNo=nextNo(type);$("fNo").value=autoNo}updateChallanHeading()}
+ if(!editId&&!manualNo&&(!$("fNo").value||String($("fNo").value)===String(autoNo))){autoNo=nextNo(type);$("fNo").value=autoNo}updateChallanHeading()}
 
 var pwFails=0,pwWaitUntil=0,pwTimer=null,unlocked=false,hiddenAt=0,unlocking=false;
 var LOCKWAIT_KEY=KEY+"-lockwait";
@@ -597,21 +600,25 @@ function lockNow(){
  var dirtyPending=!!sync.dirty||!!sync.forceReplace||persistenceBroken();
  try{if(localStorage.getItem(DIRTY_KEY)||localStorage.getItem(FORCE_KEY))dirtyPending=true}
  catch(e){dirtyPending=true}
+ var keepCache=persistenceBroken()&&!retryPersistence();
  unlocked=false;hiddenAt=0;stopPoll();sync.epoch=(sync.epoch||0)+1;refreshPromise=null;
  sync.saving=false;sync.queued=false;sync.polling=false;
  clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);
  for(var k in _debTimers)clearTimeout(_debTimers[k]);
  sync.token=null;sync.refresh=null;sync.known=null;sync.base=null;sync.pendingStamp=null;
- _baseCache=null;_baseCacheSet=false;
- _rawCache={};_dataCache={};_searchCache=new WeakMap();
+ /* Storage-full: pending records may exist only in memory (the localStorage
+    write failed), so keep the cache while locked or they are lost. It is
+    not shown until the next unlock syncs it. */
+ if(!keepCache){_baseCache=null;_baseCacheSet=false;_rawCache={};_dataCache={}}
+ _searchCache=new WeakMap();
  if(!dirtyPending){_persistBroken={};sync.forceReplace=false;
   [KEY,PKEY,BASE_KEY,DIRTY_KEY,FORCE_KEY,"ng-challan-madeby"].forEach(function(key){
    try{localStorage.removeItem(key)}catch(e){}})}
  /* If dirty, pending data must stay in localStorage so it can sync after
     the next unlock. Residual risk: that pending data is plaintext on this
-    phone until it syncs or is cleared. In-memory caches are always
-    cleared above, clean or dirty. */
- editId=null;editPartyId=null;autoNo=null;
+    phone until it syncs or is cleared. In-memory caches are cleared
+    above except when storage-full left pending records only in memory. */
+ editId=null;editPartyId=null;autoNo=null;manualNo=false;
  ["list","pList","partyDrop","printArea","sizeRows"].forEach(function(id){$(id).innerHTML=""});
  ["search","pSearch","fNo","fDate","fParty","fSite","fAddress","fHastak","fGstin","fVigat",
   "fVehicle","fDriver","fDriverNo","fMadeBy","pName","pSite","pAddress","pHastak","pGstin"]
@@ -633,7 +640,7 @@ $("pw").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
 function updateChallanHeading(){var h=$("challanFormTitle");if(!h)return;
  h.textContent=editId?("Challan Edit · "+type+" #"+cleanStr($("fNo").value,20))
   :"Navu Challan · New Challan"}
-function setType(t){var wasAuto=!editId&&autoNo!=null&&String($("fNo").value)===String(autoNo);
+function setType(t){var wasAuto=!editId&&!manualNo&&autoNo!=null&&String($("fNo").value)===String(autoNo);
  type=t;$("typeIssue").className=t==="Issue"?"on":"";$("typeReturn").className=t==="Return"?"on":"";
  if(wasAuto){autoNo=nextNo(type);$("fNo").value=autoNo}
  updateChallanHeading()}
@@ -686,20 +693,20 @@ function saveChallan(){if(!unlocked)return false;
   cleanStr(x.no,20).toLowerCase()===c.no.toLowerCase()});
  if(dup&&!confirm(c.type+" #"+c.no+" challan pehlathi chhe ("+(dup.party||"")+"). Toy save karvu chhe?"))return false;
  if(i>=0)a[i]=c;else a.unshift(c);
- store(a);editId=c.id;autoNo=null;
+ store(a);editId=c.id;autoNo=null;manualNo=false;
  try{if(c.madeBy)localStorage.setItem("ng-challan-madeby",c.madeBy);else localStorage.removeItem("ng-challan-madeby")}catch(e){}
  upsertParty({name:c.party,site:c.site,address:c.address,hastak:c.hastak,gstin:c.gstin});
  renderList();if($("tabParty").style.display!=="none")renderParties();
  updateChallanHeading();
  toast("Challan saved ✓");return true}
-function newChallan(){editId=null;setType("Issue");
+function newChallan(){editId=null;manualNo=false;setType("Issue");
  ["fParty","fSite","fAddress","fHastak","fGstin","fVigat","fVehicle","fDriver","fDriverNo"].forEach(function(id){$(id).value=""});
  try{$("fMadeBy").value=localStorage.getItem("ng-challan-madeby")||""}catch(e){$("fMadeBy").value=""}
  autoNo=nextNo(type);$("fNo").value=autoNo;$("fDate").value=todayIST();buildSizes();calcTotal();
  updateChallanHeading();window.scrollTo({top:0,behavior:"smooth"})}
-function openChallan(id){if(id!==editId&&!confirmDiscard())return;
+function openChallan(id){if(!confirmDiscard())return;
  var found=load().find(function(x){return x.id===id});if(!found)return;
- var c=cleanChallan(found);editId=c.id;autoNo=null;setType(c.type||"Issue");
+ var c=cleanChallan(found);editId=c.id;autoNo=null;manualNo=false;setType(c.type||"Issue");
  $("fNo").value=c.no||"";$("fDate").value=c.date||todayIST();$("fParty").value=c.party||"";
  $("fSite").value=c.site||"";$("fAddress").value=c.address||"";$("fHastak").value=c.hastak||"";
  $("fGstin").value=c.gstin||"";$("fVigat").value=c.vigat||"";$("fVehicle").value=c.vehicle||"";
@@ -816,7 +823,7 @@ function ngDeliveryChallanCanvas(d){
   x.strokeStyle=BLUE;x.lineWidth=3;x.strokeRect(150,188,560,52);
   x.fillStyle=BLUE;x.textAlign="center";fit("All Types Of Plates, Span Available On Rent",540,31,"700","Arial,sans-serif");
   x.fillText("All Types Of Plates, Span Available On Rent",430,224);
-  x.textAlign="left";x.fillStyle=RED;x.font="800 34px Arial,sans-serif";
+  x.textAlign="left";x.fillStyle=RED;fit("135, Gandhinagar Faliyu, Punagam, Surat, Gujarat-395010.",1066,34,"800","Arial,sans-serif");
   x.fillText("135, Gandhinagar Faliyu, Punagam, Surat, Gujarat-395010.",52,282);
   line(48,300,W-48,300,BLUE,3);
   /* company GSTIN / PAN row (blank, book jevu) */
@@ -1053,6 +1060,7 @@ function ngChallanCanvas(d){
   return cv;
 }
 function ngDownloadChallanImage(blob,filename,text){
+  if(!unlocked)return;
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download=filename;
   document.body.appendChild(a);a.click();a.remove();
@@ -1066,6 +1074,7 @@ function ngShareChallanImage(d,text,filename){
   try{cv=ngChallanCanvas(d)}catch(e){
     window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");return}
   cv.toBlob(function(blob){
+    if(!unlocked)return;
     if(!blob){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");return}
     var file=null;
     try{file=new File([blob],filename,{type:"image/png"})}catch(e){}
@@ -1146,6 +1155,7 @@ function ngCanvasToPdf(cv){
   });
 }
 function ngDownloadPdf(blob,filename){
+  if(!unlocked)return;
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download=filename;
   document.body.appendChild(a);a.click();a.remove();
@@ -1157,6 +1167,7 @@ function ngShareChallanPdf(d,text,filename){
   var cv;
   try{cv=ngChallanCanvas(d)}catch(e){toast("PDF banyu nahi. Print / PDF vapro.");return}
   ngCanvasToPdf(cv).then(function(blob){
+    if(!unlocked)return;
     var file=null;
     try{file=new File([blob],filename,{type:"application/pdf"})}catch(e){}
     var canFile=file&&navigator.share&&
@@ -1176,7 +1187,7 @@ function challanImageData(c){
   hastak:c.hastak,gstin:c.gstin,no:c.no,dateStr:fmtDate(c.date),vigat:c.vigat,
   items:c.items,total:totalOf(c),vehicle:c.vehicle,driver:c.driver,
   driverNo:c.driverNo,madeBy:c.madeBy
- },filename:"NG-Challan-"+(c.no||"")+".png"}}
+ },filename:"NG-Challan-"+String(c.no||"").replace(/[^A-Za-z0-9_-]+/g,"-")+".png"}}
 function openWhatsApp(c){var a=challanImageData(c);
  ngShareChallanImage(a.d,shareText(c),a.filename)}
 function openPdf(c){var a=challanImageData(c);
@@ -1224,7 +1235,19 @@ function savePartyForm(){if(!unlocked)return;var name=cleanStr($("pName").value,
   if(i>=0){d.id=editPartyId;a[i]=d;storeParties(a)}else upsertParty(d)}
  else upsertParty(d);
  clearPartyForm();renderParties();toast("Party saved ✓")}
-function editParty(id){var f=loadParties().find(function(x){return x.id===id});if(!f)return;var p=cleanParty(f);
+function partyFormDirty(){
+ var cur={name:cleanStr($("pName").value,120),site:cleanStr($("pSite").value,200),
+  address:cleanStr($("pAddress").value,500),hastak:cleanStr($("pHastak").value,120),
+  gstin:cleanStr($("pGstin").value,30)};
+ if(editPartyId){var saved=loadParties().find(function(x){return x.id===editPartyId});
+  if(!saved)return true;var b=cleanParty(saved);delete b.id;return canon(cur)!==canon(b)}
+ return !!(cur.name||cur.site||cur.address||cur.hastak||cur.gstin)}
+function confirmClearPartyForm(){
+ if(!partyFormDirty()||confirm("Party form save nathi thayu. Badhu bhusai jashe. Continue?"))clearPartyForm()}
+function editParty(id){var f=loadParties().find(function(x){return x.id===id});if(!f)return;
+ if(id!==editPartyId&&partyFormDirty()&&
+  !confirm("Party form save nathi thayu. Badhu bhusai jashe. Continue?"))return;
+ var p=cleanParty(f);
  editPartyId=id;$("partyFormTitle").textContent="Party Edit · "+p.name;
  $("pName").value=p.name||"";$("pSite").value=p.site||"";$("pAddress").value=p.address||"";
  $("pHastak").value=p.hastak||"";$("pGstin").value=p.gstin||"";
@@ -1237,12 +1260,12 @@ var PARTY_FIELDS=[["fSite","site"],["fAddress","address"],["fHastak","hastak"],[
 function applyParty(p,askOverwrite){
  var diff=PARTY_FIELDS.filter(function(f){
   var cur=$(f[0]).value.trim(),val=String(p[f[1]]||"").trim();
-  return cur&&val&&cur!==val});
+  return cur&&cur!==val});
  var overwrite=!diff.length||!askOverwrite||
   confirm("Form ma pehlathi alag vigat chhe. Party ni vigat thi badlai nakhvu chhe? Cancel karo to fakt khali jagya bharase.");
  PARTY_FIELDS.forEach(function(f){
   var val=p[f[1]]||"";
-  if(val&&(overwrite||!$(f[0]).value.trim()))$(f[0]).value=val});
+  if(overwrite||!$(f[0]).value.trim())$(f[0]).value=val});
  $("fParty").value=p.name||""}
 function fillParty(p){applyParty(p,false)}
 function useParty(id){var f=loadParties().find(function(x){return x.id===id});if(!f)return;var p=cleanParty(f);
