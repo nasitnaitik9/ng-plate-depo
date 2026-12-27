@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="gu"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://szreaxwwbslcftntdont.supabase.co; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://szreaxwwbslcftntdont.supabase.co; font-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1226">
 <title>NG Stock · Plate Depo</title><link rel="preconnect" href="https://szreaxwwbslcftntdont.supabase.co" crossorigin><link rel="dns-prefetch" href="https://szreaxwwbslcftntdont.supabase.co">
 <style>
@@ -107,7 +107,7 @@ var NG_LOGO=document.querySelector(".lockcard img").src;document.querySelectorAl
 var SIZES=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","6 x 3"];
 var KEY="ng-stock-only-v1", editId=null, formDirty=false, _formGuard=false;
 function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeFileName(n){return String(n||"file").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/^\.+/, "").slice(0,120)||"file"} function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var _rawCache={},_dataCache={},_memOnly={},_normSrc=null,_normData=null,_searchCache=new WeakMap(),_debTimers={};
 function debounce(key,fn){clearTimeout(_debTimers[key]);_debTimers[key]=setTimeout(fn,150)}
 function searchText(rec,kind,fields){var c=_searchCache.get(rec);if(!c){c={};_searchCache.set(rec,c)}
@@ -563,6 +563,7 @@ function lockNow(){
  clearTimeout(idleTimer);idleTimer=null;clearTimeout(_idleTrail);_idleTrail=null;
  clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);sync.queued=false;
  for(var dk in _debTimers)clearTimeout(_debTimers[dk]);_debTimers={};
+ if(sync.token){var _lh=sbHeaders();fetchTimeout(SUPABASE_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:_lh},5000).catch(function(){})}
  sync.token=null;sync.refresh=null;sync.known=null;sync.expiresAt=0;sync.base=null;
  editId=null;formDirty=false;_formGuard=false;
  $("fDate").value="";buildSizes();calcTotal();
@@ -841,7 +842,7 @@ function ngChallanCanvas(d){
 }
 function ngDownloadChallanImage(blob,filename,text){
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download=filename;
+  a.href=URL.createObjectURL(blob);a.download=safeFileName(filename);
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
   var w=window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
@@ -934,7 +935,7 @@ function ngCanvasToPdf(cv){
 }
 function ngDownloadPdf(blob,filename){
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download=filename;
+  a.href=URL.createObjectURL(blob);a.download=safeFileName(filename);
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
   toast("PDF download thayu ✓ WhatsApp ma attach karo");

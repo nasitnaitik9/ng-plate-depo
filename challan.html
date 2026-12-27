@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="gu"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://szreaxwwbslcftntdont.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0d1226">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://szreaxwwbslcftntdont.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1226">
 <title>NG Challan · Plate Depo</title><link rel="preconnect" href="https://szreaxwwbslcftntdont.supabase.co" crossorigin><link rel="dns-prefetch" href="https://szreaxwwbslcftntdont.supabase.co">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -169,7 +170,7 @@ var NG_LOGO=document.querySelector(".lockcard img").src;document.querySelectorAl
 var SIZES=["2 x 3","21 x 3","18 x 3","15 x 3","12 x 3","9 x 3","Patra","2 x 2","6 x 3"];
 var KEY="ng-challan-only-v1", PKEY="ng-challan-parties-v1", type="Issue", editId=null, editPartyId=null;
 function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeFileName(n){return String(n||"file").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/^\.+/, "").slice(0,120)||"file"} function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 /* Single-line clean string: strips control chars/newlines (WhatsApp/print
    line-spoofing, handler break-out) and caps length. */
 function cleanStr(v,max){var t=String(v==null?"":v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g," ").trim();
@@ -605,6 +606,7 @@ function lockNow(){
  sync.saving=false;sync.queued=false;sync.polling=false;
  clearTimeout(sync.pushTimer);clearTimeout(sync.retryTimer);
  for(var k in _debTimers)clearTimeout(_debTimers[k]);
+ if(sync.token){var _lh=sbHeaders();timedFetch(SUPABASE_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:_lh}).catch(function(){})}
  sync.token=null;sync.refresh=null;sync.known=null;sync.base=null;sync.pendingStamp=null;
  /* Storage-full: pending records may exist only in memory (the localStorage
     write failed), so keep the cache while locked or they are lost. It is
@@ -1062,7 +1064,7 @@ function ngChallanCanvas(d){
 function ngDownloadChallanImage(blob,filename,text){
   if(!unlocked)return;
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download=filename;
+  a.href=URL.createObjectURL(blob);a.download=safeFileName(filename);
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
   var w=window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
@@ -1157,7 +1159,7 @@ function ngCanvasToPdf(cv){
 function ngDownloadPdf(blob,filename){
   if(!unlocked)return;
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download=filename;
+  a.href=URL.createObjectURL(blob);a.download=safeFileName(filename);
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
   toast("PDF download thayu ✓ WhatsApp ma attach karo");
